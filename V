@@ -1,0 +1,623 @@
+//@version=6
+indicator(title = 'V --- Claire', overlay = true)
+
+import clairelovepancake1221/smaemarvwapClaire/1 as claire_1
+// ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+var anchor_array = array.from("D", "W", "M", "Q","Y","2W","6M","2Y", "3Y", "4Y", "5Y", "10Y")          // --- 所有支持的周期 ---
+// 3个主要的VWAP
+var vwap1_control       = claire_1.VWAP_key_levels_draw_settings.new(enable = input(false, title = '', group = 'VWAP', inline = 'VWAP #1 Settings'),anchor = input.string('Y', title = '', options = ["D", "W", "M", "Q","Y","2W","6M","2Y", "3Y", "4Y","5Y", "10Y"],group = 'VWAP', inline = 'VWAP #1 Settings'),vwap_col= input.color(color.rgb(83, 134, 139, 10), title = 'VWAP', group = 'VWAP', inline = 'VWAP #1 Settings'),bands_col= input.color(color.rgb(83, 134, 139, 30), title = 'Bands', group = 'VWAP', inline = 'VWAP #1 Settings'),bg_color= input.color(#53868b08, title = 'Fill', group = 'VWAP', inline = 'VWAP #1 Settings' ),enable2x = input(false, title = '2x', group = 'VWAP', inline = 'VWAP #1 Settings'),enable3x = input(false, title = '3x', group = 'VWAP', inline = 'VWAP #1 Settings'))
+var vwap2_control       = claire_1.VWAP_key_levels_draw_settings.new(enable = input(false, title = '', group = 'VWAP', inline = 'VWAP #2 Settings'),anchor = input.string('Q', title = '',options = ["D", "W", "M", "Q","Y","2W","6M","2Y", "3Y", "4Y","5Y", "10Y"],group = 'VWAP', inline = 'VWAP #2 Settings'),vwap_col =input.color(#0d35d5, title = 'VWAP', group = 'VWAP', inline = 'VWAP #2 Settings'),bands_col =input.color(#0d35d5,title = 'bands', group = 'VWAP', inline = 'VWAP #2 Settings'),bg_color= input.color(color.rgb(3, 30, 163, 95),title = 'Fill', group = 'VWAP', inline = 'VWAP #2 Settings'),enable2x =input.bool(false, title = '2x', group = 'VWAP', inline = 'VWAP #2 Settings'),enable3x =input.bool(false, title = '3x', group = 'VWAP', inline = 'VWAP #2 Settings'))
+var vwap3_control       = claire_1.VWAP_key_levels_draw_settings.new(enable = input(false, title = '', group = 'VWAP', inline = 'VWAP #3 Settings'),anchor = input.string('M', title = '', options = ["D", "W", "M", "Q","Y","2W","6M","2Y", "3Y", "4Y","5Y", "10Y"],group = 'VWAP', inline = 'VWAP #3 Settings'),vwap_col= input.color(color.rgb(56, 56, 16, 10), title = 'VWAP', group = 'VWAP', inline = 'VWAP #3 Settings'),bands_col= input.color(color.rgb(56, 56, 16, 10), title = 'Bands', group = 'VWAP', inline = 'VWAP #3 Settings'),bg_color= input.color(color.rgb(56, 56, 16, 80), title = 'Fill', group = 'VWAP', inline = 'VWAP #3 Settings' ))
+// 'SMA + EMA + RVWAP' 控件
+var ma_settings_1 = claire_1.ma_setting.new(day_control=input.bool(true,title='D?',inline='1',group='SMA + EMA + RVWAP') ,kline_numbers=input.int(30,title='', inline='1',group='SMA + EMA + RVWAP',options=[7,14,21,30,60,90,100,180,200,365,730,1000,1095,1460,1825,3650]), ma_color=input.color(color.rgb(238, 223, 123),title='',inline='1',group='SMA + EMA + RVWAP'),ema_color=input.color(color.rgb(65, 61, 33),title='',inline='1',group='SMA + EMA + RVWAP'),rvwap_color=input.color(color.rgb(17, 15, 2),title='',inline='1',group='SMA + EMA + RVWAP'),ma_control=input.bool(false,title='M',inline='1',group='SMA + EMA + RVWAP'),ema_control=input.bool(false,title='E',inline='1',group='SMA + EMA + RVWAP'),rvwap_control=input.bool(false,title='Rvwap',inline='1',group='SMA + EMA + RVWAP'))
+var ma_settings_2 = claire_1.ma_setting.new(day_control=input.bool(true,title='D?',inline='2',group='SMA + EMA + RVWAP') ,kline_numbers=input.int(90,title='', inline='2',group='SMA + EMA + RVWAP',options=[7,14,21,30,60,90,100,180,200,365,730,1000,1095,1460,1825,3650]), ma_color=input.color(#070f07fb,title='',inline='2',group='SMA + EMA + RVWAP'),ema_color=input.color(#2d5e2efb,title='',inline='2',group='SMA + EMA + RVWAP'),rvwap_color=input.color(color.rgb(32, 38, 32, 2),title='',inline='2',group='SMA + EMA + RVWAP'),ma_control=input.bool(false,title='M',inline='2',group='SMA + EMA + RVWAP'),ema_control=input.bool(false,title='E',inline='2',group='SMA + EMA + RVWAP'),rvwap_control=input.bool(false,title='Rvwap',inline='2',group='SMA + EMA + RVWAP'))
+var ma_settings_3 = claire_1.ma_setting.new(day_control=input.bool(true,title='D?',inline='3',group='SMA + EMA + RVWAP') ,kline_numbers=input.int(365,title='', inline='3',group='SMA + EMA + RVWAP',options=[7,14,21,30,60,90,100,180,200,365,730,1000,1095,1460,1825,3650]),ma_color=input.color(#3c3e39,title='',inline='3',group='SMA + EMA + RVWAP'),ema_color=input.color(#3d5112,title='',inline='3',group='SMA + EMA + RVWAP'),rvwap_color=input.color(color.rgb(30, 36, 18),title='',inline='3',group='SMA + EMA + RVWAP'),ma_control=input.bool(false,title='M',inline='3',group='SMA + EMA + RVWAP'),ema_control=input.bool(false,title='E',inline='3',group='SMA + EMA + RVWAP'),rvwap_control=input.bool(false,title='Rvwap',inline='3',group='SMA + EMA + RVWAP'))
+
+var ib_session          = claire_1.VWAP_key_levels_draw_settings.new(bg_control= input(false, title='IB', inline='IB', group='INTRADAY'),o_control=input(false,title='O',inline='IB',group='INTRADAY'),h_control=input(false,title='H',inline='IB',group='INTRADAY'),l_control=input(false,title='L',inline='IB',group='INTRADAY'),c_control=input(false,title='C',inline='IB',group='INTRADAY'),bg_color=input.color(color.rgb(197, 172, 232,50),title='',inline='IB',group='INTRADAY'),line_col_labeltext_col=input.color(color.rgb(3, 0, 8),title='',inline='IB',group='INTRADAY'),anchor ='INTRADAY',session="IB",extend_control = input(false, title='#', inline="IB", group='INTRADAY'),only_show_the_lastone_control = input(false, title='$',inline="IB", group='INTRADAY'))
+var asia_session        = claire_1.VWAP_key_levels_draw_settings.new(bg_control= input(false, title='Asia', inline='Asia', group='INTRADAY'),o_control=input(false,title='O',inline='Asia',group='INTRADAY'),h_control=input(false,title='H',inline='Asia',group='INTRADAY'),l_control=input(false,title='L',inline='Asia',group='INTRADAY'),c_control=input(false,title='C',inline='Asia',group='INTRADAY'),bg_color=input.color(#C5ACE8,title='',inline='Asia',group='INTRADAY'),line_col_labeltext_col=input.color(color.rgb(3, 0, 8),title='',inline='Asia',group='INTRADAY'),anchor = 'INTRADAY',session = "Asia",extend_control = input(false, title='#',inline='Asia', group='INTRADAY'),only_show_the_lastone_control = input(false, title='$',inline='Asia', group='INTRADAY'))
+var sydney_session      = claire_1.VWAP_key_levels_draw_settings.new(bg_control= input(false, title='Sydney', inline='Sydney', group='INTRADAY'),o_control=input(false,title='O',inline='Sydney',group='INTRADAY'),h_control=input(false,title='H',inline='Sydney',group='INTRADAY'),l_control=input(false,title='L',inline='Sydney',group='INTRADAY'),c_control=input(false,title='C',inline='Sydney',group='INTRADAY'),bg_color=input.color(#C5ACE8,title='',inline='Sydney',group='INTRADAY'),line_col_labeltext_col=input.color(color.rgb(3, 0, 8),title='',inline='Sydney',group='INTRADAY'),anchor ='INTRADAY', session ="Sydney",extend_control = input(false, title='#', inline="Sydney", group='INTRADAY'),only_show_the_lastone_control = input(false, title='$',inline="Sydney", group='INTRADAY'))
+var europe_session      = claire_1.VWAP_key_levels_draw_settings.new(bg_control= input(false, title='Europe', inline='Europe', group='INTRADAY'),o_control=input(false,title='O',inline='Europe',group='INTRADAY'),h_control=input(false,title='H',inline='Europe',group='INTRADAY'),l_control=input(false,title='L',inline='Europe',group='INTRADAY'),c_control=input(false,title='C',inline='Europe',group='INTRADAY'),bg_color=input.color(#C5ACE8,title='',inline='Europe',group='INTRADAY'),line_col_labeltext_col=input.color(color.rgb(3, 0, 8),title='',inline='Europe',group='INTRADAY'),anchor = 'INTRADAY',session="Europe",extend_control = input(false, title='#', inline="Europe", group='INTRADAY'),only_show_the_lastone_control = input(false, title='$',inline="Europe", group='INTRADAY'))
+var us_session          = claire_1.VWAP_key_levels_draw_settings.new(bg_control= input(false, title='US', inline='US', group='INTRADAY'),o_control=input(false,title='O',inline='US',group='INTRADAY'),h_control=input(false,title='H',inline='US',group='INTRADAY'),l_control=input(false,title='L',inline='US',group='INTRADAY'),c_control=input(false,title='C',inline='US',group='INTRADAY'),bg_color=input.color(color.rgb(197, 172, 232,50),title='',inline='US',group='INTRADAY'),line_col_labeltext_col=input.color(color.rgb(3, 0, 8),title='',inline='US',group='INTRADAY'),anchor ='INTRADAY',session="US",extend_control = input(false, title='#', inline="US", group='INTRADAY'),only_show_the_lastone_control = input(false, title='$',inline="US", group='INTRADAY'))
+
+// ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ // 初始化所有周期的快照容器
+var g_data_manager = claire_1.data_manager.new(snapshots_map=map.new<string, claire_1.anchor_snapshots>(),draw_settings_map=map.new<string, claire_1.VWAP_key_levels_draw_settings>()) // 只用一个管理器变量
+if bar_index == 0
+    for i = 0 to array.size(anchor_array) - 1
+        anchor_i = array.get(anchor_array, i)
+        anchor_i_snap = claire_1.anchor_snapshots.new(array.new<claire_1.vwap_snapshot>(), array.new<claire_1.vwap_snapshot>(), array.new<claire_1.bardata>(), array.new<claire_1.bardata>())
+        map.put(g_data_manager.snapshots_map, anchor_i, anchor_i_snap)
+
+// ########################################################################################################################
+var symbolmintick = syminfo.mintick     // 最小报价单位
+//var tpo_anchor_day     = tpo_settings.new(data_cal_enable= input(false, title='Data', group ='DAY', inline ='1'), enable = input(true, title = 'Day', group ='DAY', inline ='1'),tpo_profile_anchor = 'D',tpo_ticks_per_brick = input.int(1000, title = 'S', group ='DAY', inline ='1'),tpo_color = input.color(color.new(color.orange, 80), title = "TPO", group ='DAY', inline = "TPO 1"),tpo_line_color = input.color(color.new(color.orange, 0), title = "Line", group ='DAY', inline = "TPO 1"),show_poc = input(true, title = "POC", group ='DAY', inline = "POC"),poc_color = input.color(color.new(color.red, 0), title = "", group ='DAY', inline = "POC"),poc_extend_to_first_hit = input.bool(false, title = "Extend？", group ='DAY', inline = "POC"),poc_label_text_color = input.color(color.red, title = "T", group ='DAY', inline = "POC"),poc_line_width = input.int(1, title = "W", minval = 1, maxval = 5, group ='DAY', inline = "POC"),show_va_1 = input(true, title = "VA1", group ='DAY', inline = "VA1"),va_1_color = input.color(color.new(color.blue, 0), title = "", group ='DAY', inline = "VA1"),va_1_line_color=input.color(color.rgb(3, 9, 90),title ="",group ='DAY', inline = "VA1"),va_1_text_color = input.color(color.red, title = "", group ='DAY', inline = "VA1"),va_1_mode = input.string(defval="Line", title="",group ='DAY',inline='VA1',options=["Line",'Shadow',"Both"]),tpo_value_area_1_percent = input.float(70.0, title = "%",minval = 50.0, maxval= 100.0,step = 1.0,group ='DAY',inline = "VA1"),show_ib=input(false, title = "IB", group ='DAY', inline = "IB"),ib_color= input.color(color.new(#ff0e0e, 0), title = "", group ='DAY', inline = "IB"),show_ib_box=input(false,title='Box',group='DAY',inline="IB"),ib_box_color= input.color(#31a7c45d, title = "", group ='DAY', inline = "IB"),show_sp = input(false, title = "SP", group ='DAY', inline = "SP"),sp_color = input.color(color.new(color.yellow, 0), title = "", group ='DAY', inline = "SP"),sp_text_color =input.color(color.red, title = "T", group ='DAY', inline = "SP"))
+var daily_draw0 = claire_1.VWAP_key_levels_draw_settings.new(anchor='D',index = 0,line_col_labeltext_col= input.color(title='0', defval=color.rgb(30, 126, 30),group ='DAY', inline ='11'),val = input.bool(false, "Val",group ='DAY', inline ='11'),poc = input.bool(false,"Poc",group ='DAY', inline ='11'),vah = input.bool(false,"Vah",group ='DAY', inline ='11'),enable2x = input.bool(false, "2x",group ='DAY', inline ='11'),enable3x = input.bool(false, "3x",group ='DAY', inline ='11'),o_control = input.bool(false, "o",group ='DAY', inline ='11'),h_control = input.bool(false, "h",group ='DAY', inline ='11'),l_control = input.bool(false, "l",group ='DAY', inline ='11'),c_control = input.bool(false, "c",group ='DAY', inline ='11'),only_show_the_lastone_control = false)
+var daily_draw1 = claire_1.VWAP_key_levels_draw_settings.new(anchor='D',index = 1,line_col_labeltext_col= input.color(title='1', defval=color.rgb(30, 126, 30),group ='DAY', inline ='12'),val = input.bool(false, "Val",group ='DAY', inline ='12'),poc = input.bool(false,"Poc",group ='DAY', inline ='12'),vah = input.bool(false,"Vah",group ='DAY', inline ='12'),enable2x = input.bool(false, "2x",group ='DAY', inline ='12'),enable3x = input.bool(false, "3x",group ='DAY', inline ='12'),o_control = input.bool(false, "o",group ='DAY', inline ='12'),h_control = input.bool(false, "h",group ='DAY', inline ='12'),l_control = input.bool(false, "l",group ='DAY', inline ='12'),c_control = input.bool(false, "c",group ='DAY', inline ='12'),only_show_the_lastone_control = false)
+var daily_draw2 = claire_1.VWAP_key_levels_draw_settings.new(anchor='D',index = 2,line_col_labeltext_col= input.color(title='2', defval=color.rgb(30, 126, 30),group ='DAY', inline ='13'),val = input.bool(false, "Val",group ='DAY', inline ='13'),poc = input.bool(false,"Poc",group ='DAY', inline ='13'),vah = input.bool(false, "Vah",group ='DAY', inline ='13'),enable2x = input.bool(false, "2x",group ='DAY', inline ='13'),enable3x = input.bool(false, "3x",group ='DAY', inline ='13'),o_control = input.bool(false, "o",group ='DAY', inline ='13'),h_control = input.bool(false, "h",group ='DAY', inline ='13'),l_control = input.bool(false, "l",group ='DAY', inline ='13'),c_control = input.bool(false, "c",group ='DAY', inline ='13'),only_show_the_lastone_control = false)
+var daily_draw3 = claire_1.VWAP_key_levels_draw_settings.new(anchor='D',index = 3,line_col_labeltext_col= input.color(title='3', defval=color.rgb(30, 126, 30),group ='DAY', inline ='14'),val = input.bool(false, "Val",group ='DAY', inline ='14'),poc = input.bool(false,"Poc",group ='DAY', inline ='14'),vah = input.bool(false,"Vah",group ='DAY', inline ='14'),enable2x = input.bool(false, "2x",group ='DAY', inline ='14'),enable3x = input.bool(false, "3x",group ='DAY', inline ='14'),o_control = input.bool(false, "o",group ='DAY', inline ='14'),h_control = input.bool(false, "h",group ='DAY', inline ='14'),l_control = input.bool(false, "l",group ='DAY', inline ='14'),c_control = input.bool(false, "c",group ='DAY', inline ='14'),only_show_the_lastone_control = false)
+
+var Monday_session      = claire_1.VWAP_key_levels_draw_settings.new(bg_control= input(false, title='Mon --- 1', inline='Mon', group='DAY'),o_control=input(false,title='O',inline='Mon',group='DAY'),h_control=input(false,title='H',inline='Mon',group='DAY'),l_control=input(false,title='L',inline='Mon',group='DAY'),c_control=input(false,title='C',inline='Mon',group='DAY'),bg_color=input.color(color.rgb(197, 172, 232,30),title='',inline='Mon',group='DAY'),line_col_labeltext_col=input.color(color.rgb(17, 11, 139),title='',inline='Mon',group='DAY'),anchor = 'D',session="Mon",extend_control = input(false, title='#', inline='Mon', group='DAY'),only_show_the_lastone_control = input(false, title='$', inline='Mon', group='DAY') )
+var Tuesday_session     = claire_1.VWAP_key_levels_draw_settings.new(bg_control= input(false, title='Tue --- 2', inline='Tue', group='DAY'),o_control=input(false,title='O',inline='Tue', group='DAY'),h_control=input(false,title='H',inline='Tue', group='DAY'),l_control=input(false,title='L',inline='Tue', group='DAY'),c_control=input(false,title='C',inline='Tue', group='DAY'),bg_color= input.color(color.rgb(172, 187, 232,50), title='', inline='Tue', group='DAY'),line_col_labeltext_col= input.color(#571313, title='', inline='Tue', group='DAY'),anchor = 'D',session= "Tue",extend_control = input(false, title='#', inline= "Tue", group='DAY'),only_show_the_lastone_control = input(false, title='$', inline= "Tue", group='DAY') )
+var Wednesday_session   = claire_1.VWAP_key_levels_draw_settings.new(bg_control= input(false, title='Wed --- 3', inline='Wed', group='DAY'),o_control=input(false,title='O',inline='Wed', group='DAY'),h_control=input(false,title='H',inline='Wed', group='DAY'),l_control=input(false,title='L',inline='Wed', group='DAY'),c_control=input(false,title='C',inline='Wed', group='DAY'),bg_color= input.color(color.rgb(240, 184, 132,50), title='', inline='Wed', group='DAY'),line_col_labeltext_col= input.color(#571313, title='', inline='Wed', group='DAY'),anchor = 'D',session= "Wed",extend_control = input(false, title='#', inline='Wed', group='DAY'),only_show_the_lastone_control = input(false, title='$', inline='Wed', group='DAY') )
+var Thursday_session    = claire_1.VWAP_key_levels_draw_settings.new(bg_control= input(false, title='Thu --- 4', inline='Thu', group='DAY'),o_control=input(false,title='O',inline='Thu', group='DAY'),h_control=input(false,title='H',inline='Thu', group='DAY'),l_control=input(false,title='L',inline='Thu', group='DAY'),c_control=input(false,title='C',inline='Thu', group='DAY'),bg_color= input.color(color.rgb(12, 193, 193,50), title='', inline='Thu', group='DAY'),line_col_labeltext_col= input.color(#571313, title='', inline='Thu', group='DAY'),anchor = 'D',session= "Thu",extend_control = input(false, title='#', inline='Thu', group='DAY'),only_show_the_lastone_control = input(false, title='$', inline='Thu', group='DAY') )
+var Friday_session      = claire_1.VWAP_key_levels_draw_settings.new(bg_control= input(false, title='Fri --- 5', inline='Fri', group='DAY'),o_control=input(false,title='O',inline='Fri', group='DAY'),h_control=input(false,title='H',inline='Fri', group='DAY'),l_control=input(false,title='L',inline='Fri', group='DAY'),c_control=input(false,title='C',inline='Fri', group='DAY'),bg_color=input.color(color.rgb(145, 246, 169,50), title='', inline='Fri', group='DAY'),line_col_labeltext_col= input.color(#571313, title='', inline='Fri', group='DAY'),anchor = 'D',session= "Fri",extend_control = input(false, title='#', inline='Fri', group='DAY'),only_show_the_lastone_control = input(false, title='$', inline='Fri', group='DAY') )
+var Saturday_session    = claire_1.VWAP_key_levels_draw_settings.new(bg_control= input(false, title='Sat --- 6', inline='Sat', group='DAY'),o_control=input(false,title='O',inline='Sat', group='DAY'),h_control=input(false,title='H',inline='Sat', group='DAY'),l_control=input(false,title='L',inline='Sat', group='DAY'),c_control=input(false,title='C',inline='Sat', group='DAY'),bg_color= input.color(color.rgb(246, 169, 145,50), title='', inline='Sat', group='DAY'),line_col_labeltext_col= input.color(#571313, title='', inline='Sat', group='DAY'),anchor = 'D',session= "Sat",extend_control = input(false, title='#', inline='Sat', group='DAY'),only_show_the_lastone_control = input(false, title='$', inline='Sat', group='DAY') )
+var Sunday_session      = claire_1.VWAP_key_levels_draw_settings.new(bg_control= input(false, title='Sun --- 7', inline='Sun', group='DAY'),o_control=input(false,title='O', inline='Sun',group='DAY'),h_control=input(false,title='H', inline='Sun', group='DAY'),l_control=input(false,title='L', inline='Sun', group='DAY'),c_control=input(false,title='C', inline='Sun', group='DAY'),bg_color=input.color(color.rgb(246, 145, 246,50), title='', inline='Sun', group='DAY'),line_col_labeltext_col=input.color(#571313, title='', inline='Sun', group='DAY'),anchor = 'D',session= "Sun",extend_control = input(false, title='#', inline='Sun', group='DAY'),only_show_the_lastone_control = input(false, title='$', inline='Sun', group='DAY') )
+var weekday_session     = claire_1.VWAP_key_levels_draw_settings.new(bg_control= input(false, title='Week --- 1-5', inline='weekday', group='DAY'),o_control=input(false,title='O', inline='weekday', group='DAY'),h_control=input(false,title='H', inline='weekday', group='DAY'),l_control=input(false,title='L', inline='weekday', group='DAY'),c_control=input(false,title='C', inline='weekday', group='DAY'),bg_color=input.color(color.rgb(246, 145, 246,50), title='', inline='weekday', group='DAY'),line_col_labeltext_col=input.color(#571313, title='', inline='weekday', group='DAY'),anchor = 'D',session= "Week",extend_control = input(false, title='#', inline='weekday', group='DAY'),only_show_the_lastone_control = input(false, title='$', inline='weekday', group='DAY') )
+var weekend_session     = claire_1.VWAP_key_levels_draw_settings.new(bg_control= input(false, title='Weekend --- 67', inline='weekend', group='DAY'),o_control=input(false,title='O', inline='weekend', group='DAY'),h_control=input(false,title='H', inline='weekend', group='DAY'),l_control=input(false,title='L', inline='weekend', group='DAY'),c_control=input(false,title='C', inline='weekend', group='DAY'),bg_color=input.color(color.rgb(246, 145, 246,50), title='', inline='weekend', group='DAY'),line_col_labeltext_col=input.color(#571313, title='', inline='weekend', group='DAY'),anchor = 'D',session= "Weekend",extend_control = input(false, title='#', inline='weekend', group='DAY'),only_show_the_lastone_control = input(false, title='$', inline='weekend', group='DAY') )
+
+// var tpo_anchor_week    = tpo_settings.new(data_cal_enable= input(false,title='Data',group='WEEK',inline='2'),enable=input(false,title='Week',group ='WEEK', inline ='2'),tpo_profile_anchor = 'W',tpo_ticks_per_brick = input.int(1000, title = 'S', group ='WEEK', inline ='2'),tpo_color = input.color(color.new(#7e510c, 86), title = "TPO", group ='WEEK', inline = "TPO 2"),tpo_line_color = input.color(color.new(#a35501, 0), title = "Line", group ='WEEK', inline = "TPO 2"),show_poc = input(true, title = "POC", group ='WEEK', inline = "POC"),poc_color = input.color(color.new(color.red, 0), title = "", group ='WEEK', inline = "POC"),poc_extend_to_first_hit = input.bool(false, title = "Extend？", group ='WEEK', inline = "POC"),poc_label_text_color = input.color(color.red, title = "T", group ='WEEK', inline = "POC"),poc_line_width = input.int(1, title = "W", minval = 1, maxval = 5, group ='WEEK', inline = "POC"),show_va_1 = input(true, title = "VA1", group ='WEEK', inline = "VA1"),va_1_color = input.color(#2195f375,title="",group='WEEK',inline = "VA1"),va_1_line_color=input.color(color.rgb(4, 35, 209),title ="",group ='WEEK', inline = "VA1"),va_1_text_color = input.color(color.red, title = "", group ='WEEK', inline = "VA1"),va_1_mode = input.string(defval="Line", title="",group ='WEEK',inline='VA1',options=["Line",'Shadow',"Both"]),tpo_value_area_1_percent = input.float(70.0, title = "%",minval = 50.0, maxval= 100.0,step = 1.0,group ='WEEK',inline = "VA1"),show_ib=input(false, title = "IB", group ='WEEK', inline = "IB"),ib_color= input.color(color.new(#ff0e0e, 0),title="",group='WEEK',inline = "IB"),show_ib_box=input(false,title='Box',group='WEEK',inline="IB"),ib_box_color= input.color(color.rgb(13, 13, 236, 63), title = "", group ='WEEK', inline = "IB"),show_sp = input(false, title = "SP", group ='WEEK', inline = "SP"),sp_color = input.color(color.new(color.yellow, 0), title = "", group ='WEEK', inline = "SP"),sp_text_color =input.color(color.red, title = "T", group ='WEEK', inline = "SP"))
+var weekly_draw0 = claire_1.VWAP_key_levels_draw_settings.new(anchor='W',index = 0,line_col_labeltext_col= input.color(title='0', defval=color.rgb(30, 126, 30),group ='WEEK', inline='weekly0'),val = input.bool(false, "Val",group ='WEEK', inline='weekly0'),poc = input.bool(false,"Poc",group ='WEEK', inline='weekly0'),vah = input.bool(false,"Vah",group ='WEEK', inline='weekly0'),enable2x = input.bool(false, "2x",group ='WEEK', inline='weekly0'),enable3x = input.bool(false, "3x",group ='WEEK', inline='weekly0'),o_control = input.bool(false, "o",group ='WEEK', inline='weekly0'),h_control = input.bool(false, "h",group ='WEEK', inline='weekly0'),l_control = input.bool(false, "l",group ='WEEK', inline='weekly0'),c_control = input.bool(false, "c",group ='WEEK', inline='weekly0'),only_show_the_lastone_control = false)
+var weekly_draw1 = claire_1.VWAP_key_levels_draw_settings.new(anchor='W',index = 1,line_col_labeltext_col= input.color(title='1', defval=color.rgb(30, 126, 30),group ='WEEK', inline='weekly1'),val = input.bool(false, "Val",group ='WEEK', inline='weekly1'),poc = input.bool(false,"Poc",group ='WEEK', inline='weekly1'),vah = input.bool(false,"Vah",group ='WEEK', inline='weekly1'),enable2x = input.bool(false, "2x",group ='WEEK', inline='weekly1'),enable3x = input.bool(false, "3x",group ='WEEK', inline='weekly1'),o_control = input.bool(false, "o",group ='WEEK', inline='weekly1'),h_control = input.bool(false, "h",group ='WEEK', inline='weekly1'),l_control = input.bool(false, "l",group ='WEEK', inline='weekly1'),c_control = input.bool(false, "c",group ='WEEK', inline='weekly1'),only_show_the_lastone_control = false)
+var weekly_draw2 = claire_1.VWAP_key_levels_draw_settings.new(anchor='W',index = 2,line_col_labeltext_col= input.color(title='2', defval=color.rgb(30, 126, 30),group ='WEEK', inline='weekly2'),val = input.bool(false, "Val",group ='WEEK', inline='weekly2'),poc = input.bool(false,"Poc",group ='WEEK', inline='weekly2'),vah = input.bool(false, "Vah",group ='WEEK', inline='weekly2'),enable2x = input.bool(false, "2x",group ='WEEK', inline='weekly2'),enable3x = input.bool(false, "3x",group ='WEEK', inline='weekly2'),o_control = input.bool(false, "o",group ='WEEK', inline='weekly2'),h_control = input.bool(false, "h",group ='WEEK', inline='weekly2'),l_control = input.bool(false, "l",group ='WEEK', inline='weekly2'),c_control = input.bool(false, "c",group ='WEEK', inline='weekly2'),only_show_the_lastone_control = false)
+var weekly_draw3 = claire_1.VWAP_key_levels_draw_settings.new(anchor='W',index = 3,line_col_labeltext_col= input.color(title='3', defval=color.rgb(30, 126, 30),group ='WEEK', inline='weekly3'),val = input.bool(false, "Val",group ='WEEK', inline='weekly3'),poc = input.bool(false,"Poc",group ='WEEK', inline='weekly3'),vah = input.bool(false,"Vah",group ='WEEK', inline='weekly3'),enable2x = input.bool(false, "2x",group ='WEEK', inline='weekly3'),enable3x = input.bool(false, "3x",group ='WEEK', inline='weekly3'),o_control = input.bool(false, "o",group ='WEEK', inline='weekly3'),h_control = input.bool(false, "h",group ='WEEK', inline='weekly3'),l_control = input.bool(false, "l",group ='WEEK', inline='weekly3'),c_control = input.bool(false, "c",group ='WEEK', inline='weekly3'),only_show_the_lastone_control = false)
+var weekly_extend_1 = input.bool(false, "Extend 1", group='WEEK',inline='extend_1')
+var weekly_extend_2 = input.bool(false, "Extend 2", group='WEEK',inline='extend_1')
+var w1_ohlc_control = claire_1.VWAP_key_levels_draw_settings.new(anchor='W',session='W1', index = 0,line_col_labeltext_col= input.color(title='W1', defval=color.rgb(255, 4, 4),group ='WEEK', inline ='21'),val = input.bool(false, "Val",group ='WEEK', inline ='21'),poc = input.bool(false,"Poc",group ='WEEK', inline ='21'),vah = input.bool(false,"Vah",group ='WEEK', inline ='21'),enable2x = input.bool(false, "2x",group ='WEEK', inline ='21'),enable3x = input.bool(false, "3x",group ='WEEK', inline ='21'),o_control = input.bool(false, "o",group ='WEEK', inline ='21'),h_control = input.bool(false, "h",group ='WEEK', inline ='21'),l_control = input.bool(false, "l",group='WEEK', inline ='21'),c_control = input.bool(false, "c",group ='WEEK', inline ='21'),only_show_the_lastone_control = false)
+var w2_ohlc_control = claire_1.VWAP_key_levels_draw_settings.new(anchor='W',session='W2', index = 1,line_col_labeltext_col= input.color(title='W2', defval=color.rgb(255, 4, 4),group ='WEEK', inline ='22'),val = input.bool(false, "Val",group ='WEEK', inline ='22'),poc = input.bool(false,"Poc",group ='WEEK', inline ='22'),vah = input.bool(false,"Vah",group ='WEEK', inline ='22'),enable2x = input.bool(false, "2x",group ='WEEK', inline ='22'),enable3x = input.bool(false, "3x",group ='WEEK', inline ='22'),o_control = input.bool(false, "o",group ='WEEK', inline ='22'),h_control = input.bool(false, "h",group ='WEEK', inline ='22'),l_control = input.bool(false, "l",group ='WEEK', inline ='22'),c_control = input.bool(false, "c",group ='WEEK', inline ='22'),only_show_the_lastone_control = false)
+var w3_ohlc_control = claire_1.VWAP_key_levels_draw_settings.new(anchor='W',session='W3', index = 2,line_col_labeltext_col= input.color(title='W3', defval=color.rgb(255, 4, 4),group ='WEEK', inline ='23'),val = input.bool(false, "Val",group ='WEEK', inline ='23'),poc = input.bool(false,"Poc",group ='WEEK', inline ='23'),vah = input.bool(false,"Vah",group ='WEEK', inline ='23'),enable2x = input.bool(false, "2x",group ='WEEK', inline ='23'),enable3x = input.bool(false, "3x",group ='WEEK', inline ='23'),o_control = input.bool(false, "o",group ='WEEK', inline ='23'),h_control = input.bool(false, "h",group ='WEEK', inline ='23'),l_control = input.bool(false, "l",group ='WEEK', inline ='23'),c_control = input.bool(false, "c",group ='WEEK', inline ='23'),only_show_the_lastone_control = false)
+var w4_ohlc_control = claire_1.VWAP_key_levels_draw_settings.new(anchor='W',session='W4', index = 3,line_col_labeltext_col= input.color(title='W4', defval=color.rgb(255, 4, 4),group ='WEEK', inline ='24'),val = input.bool(false, "Val",group ='WEEK', inline ='24'),poc = input.bool(false,"Poc",group ='WEEK', inline ='24'),vah = input.bool(false,"Vah",group ='WEEK', inline ='24'),enable2x = input.bool(false, "2x",group ='WEEK', inline ='24'),enable3x = input.bool(false, "3x",group ='WEEK', inline ='24'),o_control = input.bool(false, "o",group ='WEEK', inline ='24'),h_control = input.bool(false, "h",group ='WEEK', inline ='24'),l_control = input.bool(false, "l",group ='WEEK', inline ='24'),c_control = input.bool(false, "c",group ='WEEK', inline ='24'),only_show_the_lastone_control = false)
+
+//var tpo_anchor_month   = tpo_settings.new(data_cal_enable= input(false, title='Data',group='MONTH',inline='3'),enable = input(false, title = 'Month', group ='MONTH', inline ='3'),tpo_profile_anchor = 'M',tpo_ticks_per_brick = input.int(1000, title = 'S', group ='MONTH', inline ='3'),tpo_color = input.color(color.new(color.orange, 60), title = "TPO", group ='MONTH', inline = "TPO 3"),tpo_line_color = input.color(color.new(color.orange, 0), title = "Line", group ='MONTH', inline = "TPO 3"),show_poc = input(true, title = "POC", group ='MONTH', inline = "POC"),poc_color = input.color(color.new(color.red, 0), title = "", group ='MONTH', inline = "POC"),poc_extend_to_first_hit = input.bool(false, title = "Extend？", group ='MONTH', inline = "POC"),poc_label_text_color = input.color(color.red, title = "T", group ='MONTH', inline = "POC"),poc_line_width = input.int(1, title = "W", minval = 1, maxval = 5, group ='MONTH', inline = "POC"),show_va_1 = input(true, title = "VA1", group ='MONTH', inline = "VA1"),va_1_color = input.color(color.new(color.blue, 0), title = "", group ='MONTH', inline = "VA1"),va_1_line_color=input.color(color.rgb(33, 35, 137),title ="", group ='MONTH', inline = "VA1"),va_1_text_color = input.color(color.red, title = "", group ='MONTH', inline = "VA1"),va_1_mode = input.string(defval="Line", title="",group='MONTH',inline='VA1',options=["Line",'Shadow',"Both"]),tpo_value_area_1_percent = input.float(70.0, title = "%",minval = 50.0, maxval= 100.0,step = 1.0,group ='MONTH',inline = "VA1"),show_ib=input(false, title = "IB", group ='MONTH', inline = "IB"),ib_color= input.color(color.new(#ff0e0e, 0), title = "", group ='MONTH', inline = "IB"),show_ib_box=input(false,title='Box',group='MONTH',inline="IB"),ib_box_color= input.color(#31a7c45d, title = "", group ='MONTH', inline = "IB"),show_sp = input(false, title = "SP", group ='MONTH', inline = "SP"),sp_color = input.color(color.new(color.yellow, 0), title = "", group ='MONTH', inline = "SP"),sp_text_color =input.color(color.red, title = "T", group ='MONTH', inline = "SP") )
+var monthly_draw0   = claire_1.VWAP_key_levels_draw_settings.new(anchor='M',index = 0,line_col_labeltext_col= input.color(title='0', defval=color.rgb(183, 61, 0),group='MONTH',inline='monthly0'),val = input.bool(false,"Val",group='MONTH',inline='monthly0'),poc = input.bool(false, "Poc",group='MONTH',inline='monthly0'),vah = input.bool(false,"Vah",group='MONTH',inline='monthly0'),enable2x = input.bool(false, "2x",group='MONTH',inline='monthly0'),enable3x = input.bool(false, "3x",group='MONTH',inline='monthly0'),o_control = input.bool(false, "o",group='MONTH',inline='monthly0'),h_control = input.bool(false, "h",group='MONTH',inline='monthly0'),l_control = input.bool(false, "l",group='MONTH',inline='monthly0'),c_control = input.bool(false, "c",group='MONTH',inline='monthly0'))
+var monthly_draw1   = claire_1.VWAP_key_levels_draw_settings.new(anchor='M',index = 1,line_col_labeltext_col= input.color(title='1', defval=color.rgb(90, 37, 11),group='MONTH',inline='monthly1'),val = input.bool(false,"Val",group='MONTH',inline='monthly1'),poc = input.bool(false, "Poc",group='MONTH',inline='monthly1'),vah = input.bool(false,"Vah",group='MONTH',inline='monthly1'),enable2x = input.bool(false, "2x",group='MONTH',inline='monthly1'),enable3x = input.bool(false, "3x",group='MONTH',inline='monthly1'),o_control = input.bool(false, "o",group='MONTH',inline='monthly1'),h_control = input.bool(false, "h",group='MONTH',inline='monthly1'),l_control = input.bool(false, "l",group='MONTH',inline='monthly1'),c_control = input.bool(false, "c",group='MONTH',inline='monthly1'))
+var monthly_draw2   = claire_1.VWAP_key_levels_draw_settings.new(anchor='M',index = 2,line_col_labeltext_col= input.color(title='2', defval=color.rgb(52, 35, 29),group='MONTH',inline='monthly2'),val = input.bool(false,"Val",group='MONTH',inline='monthly2'),poc = input.bool(false, "Poc",group='MONTH',inline='monthly2'),vah = input.bool(false,"Vah",group='MONTH',inline='monthly2'),enable2x = input.bool(false, "2x",group='MONTH',inline='monthly2'),enable3x = input.bool(false, "3x",group='MONTH',inline='monthly2'),o_control = input.bool(false, "o",group='MONTH',inline='monthly2'),h_control = input.bool(false, "h",group='MONTH',inline='monthly2'),l_control = input.bool(false, "l",group='MONTH',inline='monthly2'),c_control = input.bool(false, "c",group='MONTH',inline='monthly2'))
+var monthly_draw3   = claire_1.VWAP_key_levels_draw_settings.new(anchor='M',index = 3,line_col_labeltext_col= input.color(title='3', defval=#f22222,group='MONTH',inline='monthly3'),val = input.bool(false,"Val",group='MONTH',inline='monthly3'),poc = input.bool(false, "Poc",group='MONTH',inline='monthly3'),vah = input.bool(false,"Vah",group='MONTH',inline='monthly3'),enable2x = input.bool(false, "2x",group='MONTH',inline='monthly3'),enable3x = input.bool(false, "3x",group='MONTH',inline='monthly3'),o_control = input.bool(false, "o",group='MONTH',inline='monthly3'),h_control = input.bool(false, "h",group='MONTH',inline='monthly3'),l_control = input.bool(false, "l",group='MONTH',inline='monthly3'),c_control = input.bool(false, "c",group='MONTH',inline='monthly3'))
+var monthly_extend_1 = input.bool(false, "Extend 1", group='MONTH',inline='extend_1')
+var monthly_extend_2 = input.bool(false, "Extend 2", group='MONTH',inline='extend_1')
+
+var m1_ohlc_control  = claire_1.VWAP_key_levels_draw_settings.new(anchor='M', session = 'M1', line_col_labeltext_col = input.color(title='M1', defval=color.rgb(183, 61, 0),group='MONTH',inline='m1'),val = input.bool(false,"Val",group='MONTH',inline='m1'),poc = input.bool(false, "Poc",group='MONTH',inline='m1'),vah = input.bool(false,"Vah",group='MONTH',inline='m1'),enable2x = input.bool(false, "2x",group='MONTH',inline='m1'),enable3x = input.bool(false, "3x",group='MONTH',inline='m1'),o_control = input.bool(false, "o",group='MONTH',inline='m1'),h_control = input.bool(false, "h",group='MONTH',inline='m1'),l_control = input.bool(false, "l",group='MONTH',inline='m1'),c_control = input.bool(false, "c",group='MONTH',inline='m1'))
+var m2_ohlc_control  = claire_1.VWAP_key_levels_draw_settings.new(anchor='M', session = 'M2', line_col_labeltext_col = input.color(title='M2', defval=color.rgb(90, 37, 11),group='MONTH',inline='m2'),val = input.bool(false,"Val",group='MONTH',inline='m2'),poc = input.bool(false, "Poc",group='MONTH',inline='m2'),vah = input.bool(false,"Vah",group='MONTH',inline='m2'),enable2x = input.bool(false, "2x",group='MONTH',inline='m2'),enable3x = input.bool(false, "3x",group='MONTH',inline='m2'),o_control = input.bool(false, "o",group='MONTH',inline='m2'),h_control = input.bool(false, "h",group='MONTH',inline='m2'),l_control = input.bool(false, "l",group='MONTH',inline='m2'),c_control = input.bool(false, "c",group='MONTH',inline='m2'))
+var m3_ohlc_control  = claire_1.VWAP_key_levels_draw_settings.new(anchor='M', session = 'M3', line_col_labeltext_col = input.color(title='M3', defval=color.rgb(52, 35, 29),group='MONTH',inline='m3'),val = input.bool(false,"Val",group='MONTH',inline='m3'),poc = input.bool(false, "Poc",group='MONTH',inline='m3'),vah = input.bool(false,"Vah",group='MONTH',inline='m3'),enable2x = input.bool(false, "2x",group='MONTH',inline='m3'),enable3x = input.bool(false, "3x",group='MONTH',inline='m3'),o_control = input.bool(false, "o",group='MONTH',inline='m3'),h_control = input.bool(false, "h",group='MONTH',inline='m3'),l_control = input.bool(false, "l",group='MONTH',inline='m3'),c_control = input.bool(false, "c",group='MONTH',inline='m3'))
+var m4_ohlc_control  = claire_1.VWAP_key_levels_draw_settings.new(anchor='M' ,session = 'M4', line_col_labeltext_col = input.color(title='M4', defval=#f22222,group='MONTH',inline='m4'),val = input.bool(false,"Val",group='MONTH',inline='m4'),poc = input.bool(false, "Poc",group='MONTH',inline='m4'),vah = input.bool(false,"Vah",group='MONTH',inline='m4'),enable2x = input.bool(false, "2x",group='MONTH',inline='m4'),enable3x = input.bool(false, "3x",group='MONTH',inline='m4'),o_control = input.bool(false, "o",group='MONTH',inline='m4'),h_control = input.bool(false, "h",group='MONTH',inline='m4'),l_control = input.bool(false, "l",group='MONTH',inline='m4'),c_control = input.bool(false, "c",group='MONTH',inline='m4'))
+var m5_ohlc_control  = claire_1.VWAP_key_levels_draw_settings.new(anchor='M', session = 'M5', line_col_labeltext_col = input.color(title='M5', defval=color.rgb(183, 61, 0),group='MONTH',inline='m5'),val = input.bool(false,"Val",group='MONTH',inline='m5'),poc = input.bool(false, "Poc",group='MONTH',inline='m5'),vah = input.bool(false,"Vah",group='MONTH',inline='m5'),enable2x = input.bool(false, "2x",group='MONTH',inline='m5'),enable3x = input.bool(false, "3x",group='MONTH',inline='m5'),o_control = input.bool(false, "o",group='MONTH',inline='m5'),h_control = input.bool(false, "h",group='MONTH',inline='m5'),l_control = input.bool(false, "l",group='MONTH',inline='m5'),c_control = input.bool(false, "c",group='MONTH',inline='m5'))
+var m6_ohlc_control  = claire_1.VWAP_key_levels_draw_settings.new(anchor='M',session = 'M6', line_col_labeltext_col = input.color(title='M6', defval=color.rgb(90, 37, 11),group='MONTH',inline='m6'),val = input.bool(false,"Val",group='MONTH',inline='m6'),poc = input.bool(false, "Poc",group='MONTH',inline='m6'),vah = input.bool(false,"Vah",group='MONTH',inline='m6'),enable2x = input.bool(false, "2x",group='MONTH',inline='m6'),enable3x = input.bool(false, "3x",group='MONTH',inline='m6'),o_control = input.bool(false, "o",group='MONTH',inline='m6'),h_control = input.bool(false, "h",group='MONTH',inline='m6'),l_control = input.bool(false, "l",group='MONTH',inline='m6'),c_control = input.bool(false, "c",group='MONTH',inline='m6'))
+var m7_ohlc_control  = claire_1.VWAP_key_levels_draw_settings.new(anchor='M',session = 'M7', line_col_labeltext_col = input.color(title='M7', defval=color.rgb(52, 35, 29),group='MONTH',inline='m7'),val = input.bool(false,"Val",group='MONTH',inline='m7'),poc = input.bool(false, "Poc",group='MONTH',inline='m7'),vah = input.bool(false,"Vah",group='MONTH',inline='m7'),enable2x = input.bool(false, "2x",group='MONTH',inline='m7'),enable3x = input.bool(false, "3x",group='MONTH',inline='m7'),o_control = input.bool(false, "o",group='MONTH',inline='m7'),h_control = input.bool(false, "h",group='MONTH',inline='m7'),l_control = input.bool(false, "l",group='MONTH',inline='m7'),c_control = input.bool(false, "c",group='MONTH',inline='m7'))
+var m8_ohlc_control  = claire_1.VWAP_key_levels_draw_settings.new(anchor='M',session = 'M8', line_col_labeltext_col = input.color(title='M8', defval=#f22222,group='MONTH',inline='m8'),val = input.bool(false,"Val",group='MONTH',inline='m8'),poc = input.bool(false, "Poc",group='MONTH',inline='m8'),vah = input.bool(false,"Vah",group='MONTH',inline='m8'),enable2x = input.bool(false, "2x",group='MONTH',inline='m8'),enable3x = input.bool(false, "3x",group='MONTH',inline='m8'),o_control = input.bool(false, "o",group='MONTH',inline='m8'),h_control = input.bool(false, "h",group='MONTH',inline='m8'),l_control = input.bool(false, "l",group='MONTH',inline='m8'),c_control = input.bool(false, "c",group='MONTH',inline='m8'))
+var m9_ohlc_control  = claire_1.VWAP_key_levels_draw_settings.new(anchor='M',session = 'M9', line_col_labeltext_col = input.color(title='M9', defval=color.rgb(183, 61, 0),group='MONTH',inline='m9'),val = input.bool(false,"Val",group='MONTH',inline='m9'),poc = input.bool(false, "Poc",group='MONTH',inline='m9'),vah = input.bool(false,"Vah",group='MONTH',inline='m9'),enable2x = input.bool(false, "2x",group='MONTH',inline='m9'),enable3x = input.bool(false, "3x",group='MONTH',inline='m9'),o_control = input.bool(false, "o",group='MONTH',inline='m9'),h_control = input.bool(false, "h",group='MONTH',inline='m9'),l_control = input.bool(false, "l",group='MONTH',inline='m9'),c_control = input.bool(false, "c",group='MONTH',inline='m9'))
+var m10_ohlc_control = claire_1.VWAP_key_levels_draw_settings.new(anchor='M',session = 'M10',line_col_labeltext_col = input.color(title='M10', defval=color.rgb(90, 37, 11),group='MONTH',inline='m10'),val = input.bool(false,"Val",group='MONTH',inline='m10'),poc = input.bool(false, "Poc",group='MONTH',inline='m10'),vah = input.bool(false,"Vah",group='MONTH',inline='m10'),enable2x = input.bool(false, "2x",group='MONTH',inline='m10'),enable3x = input.bool(false, "3x",group='MONTH',inline='m10'),o_control = input.bool(false, "o",group='MONTH',inline='m10'),h_control = input.bool(false, "h",group='MONTH',inline='m10'),l_control = input.bool(false, "l",group='MONTH',inline='m10'),c_control = input.bool(false, "c",group='MONTH',inline='m10'))
+var m11_ohlc_control = claire_1.VWAP_key_levels_draw_settings.new(anchor='M',session = 'M11',line_col_labeltext_col = input.color(title='M11', defval=#f22222,group='MONTH',inline='m11'),val = input.bool(false,"Val",group='MONTH',inline='m11'),poc = input.bool(false, "Poc",group='MONTH',inline='m11'),vah = input.bool(false,"Vah",group='MONTH',inline='m11'),enable2x = input.bool(false, "2x",group='MONTH',inline='m11'),enable3x = input.bool(false, "3x",group='MONTH',inline='m11'),o_control = input.bool(false, "o",group='MONTH',inline='m11'),h_control = input.bool(false, "h",group='MONTH',inline='m11'),l_control = input.bool(false, "l",group='MONTH',inline='m11'),c_control = input.bool(false, "c",group='MONTH',inline='m11'))
+var m12_ohlc_control = claire_1.VWAP_key_levels_draw_settings.new(anchor='M',session = 'M12',line_col_labeltext_col = input.color(title='M12', defval=#f22222,group='MONTH',inline='m12'),val = input.bool(false,"Val",group='MONTH',inline='m12'),poc = input.bool(false, "Poc",group='MONTH',inline='m12'),vah = input.bool(false,"Vah",group='MONTH',inline='m12'),enable2x = input.bool(false, "2x",group='MONTH',inline='m12'),enable3x = input.bool(false, "3x",group='MONTH',inline='m12'),o_control = input.bool(false, "o",group='MONTH',inline='m12'),h_control = input.bool(false, "h",group='MONTH',inline='m12'),l_control = input.bool(false, "l",group='MONTH',inline='m12'),c_control = input.bool(false, "c",group='MONTH',inline='m12'))
+
+//var tpo_anchor_quarter = tpo_settings.new(data_cal_enable= input(false, title='Data', group ='QUARTER', inline ='4'),enable = input(false, title = 'Quarter', group ='QUARTER', inline ='4'),tpo_profile_anchor = 'Q',tpo_ticks_per_brick = input.int(1000, title = 'S', group ='QUARTER', inline ='4'),tpo_color = input.color(color.new(color.orange, 80), title = "TPO", group ='QUARTER', inline = "TPO 4"),tpo_line_color = input.color(color.new(color.orange, 0), title = "Line", group ='QUARTER', inline = "TPO 4"),show_poc = input(true, title = "POC", group ='QUARTER', inline = "POC"),poc_color = input.color(color.new(color.red, 0), title = "", group ='QUARTER', inline = "POC"),poc_extend_to_first_hit = input.bool(false, title = "Extend？", group ='QUARTER', inline = "POC"),poc_label_text_color = input.color(color.red, title = "T", group ='QUARTER', inline = "POC"),poc_line_width = input.int(1, title = "W", minval = 1, maxval = 5, group ='QUARTER', inline = "POC"),show_va_1 = input(true, title = "VA1", group ='QUARTER', inline = "VA1"),va_1_color = input.color(color.new(color.blue, 0), title = "", group ='QUARTER', inline = "VA1"),va_1_line_color = input.color(color.rgb(11, 12, 88), title = "", group ='QUARTER', inline = "VA1"),va_1_text_color = input.color(color.red, title = "", group ='QUARTER', inline = "VA1"),va_1_mode = input.string(defval="Line", title="", group ='QUARTER', inline='VA1', options=["Line",'Shadow',"Both"]),tpo_value_area_1_percent = input.float(70.0, title = "%", minval = 50.0, maxval = 100.0, step = 1.0, group ='QUARTER', inline = "VA1"),show_ib = input(false, title = "IB", group ='QUARTER', inline = "IB"),ib_color = input.color(color.new(color.purple, 0), title = "", group ='QUARTER', inline = "IB"),show_ib_box=input(false,title='Box',group='QUARTER',inline="IB"),ib_box_color= input.color(#31a7c45d, title = "", group ='QUARTER', inline = "IB"),show_sp = input(false, title = "SP", group ='QUARTER', inline = "SP"),sp_color = input.color(color.new(color.yellow, 0), title = "", group ='QUARTER', inline = "SP"),sp_text_color = input.color(color.red, title = "T", group ='QUARTER', inline = "SP"))
+var quartly_draw0 = claire_1.VWAP_key_levels_draw_settings.new(anchor='Q',index = 0,line_col_labeltext_col= input.color(title='0', defval=color.rgb(92, 47, 47),group='QUARTER',inline='quartly0'),val = input.bool(false, "Val",group='QUARTER',inline='quartly0'),poc = input.bool(false, "Poc",group='QUARTER',inline='quartly0'),vah = input.bool(false, "Vah",group='QUARTER',inline='quartly0'),enable2x = input.bool(false, "2x",group='QUARTER',inline='quartly0'),enable3x = input.bool(false, "3x",group='QUARTER',inline='quartly0'),o_control = input.bool(false, "o",group='QUARTER',inline='quartly0'),h_control = input.bool(false, "h",group='QUARTER',inline='quartly0'),l_control = input.bool(false, "l",group='QUARTER',inline='quartly0'),c_control = input.bool(false, "c",group='QUARTER',inline='quartly0'))
+var quartly_draw1 = claire_1.VWAP_key_levels_draw_settings.new(anchor='Q',index = 1,line_col_labeltext_col= input.color(title='1', defval=color.rgb(92, 47, 47),group='QUARTER',inline='quartly1'),val = input.bool(false, "Val",group='QUARTER',inline='quartly1'),poc = input.bool(false, "Poc",group='QUARTER',inline='quartly1'),vah = input.bool(false, "Vah",group='QUARTER',inline='quartly1'),enable2x = input.bool(false, "2x",group='QUARTER',inline='quartly1'),enable3x = input.bool(false, "3x",group='QUARTER',inline='quartly1'),o_control = input.bool(false, "o",group='QUARTER',inline='quartly1'),h_control = input.bool(false, "h",group='QUARTER',inline='quartly1'),l_control = input.bool(false, "l",group='QUARTER',inline='quartly1'),c_control = input.bool(false, "c",group='QUARTER',inline='quartly1'))
+var quartly_draw2 = claire_1.VWAP_key_levels_draw_settings.new(anchor='Q',index = 2,line_col_labeltext_col= input.color(title='2', defval=color.rgb(92, 47, 47),group='QUARTER',inline='quartly2'),val = input.bool(false, "Val",group='QUARTER',inline='quartly2'),poc = input.bool(false, "Poc",group='QUARTER',inline='quartly2'),vah = input.bool(false, "Vah",group='QUARTER',inline='quartly2'),enable2x = input.bool(false, "2x",group='QUARTER',inline='quartly2'),enable3x = input.bool(false, "3x",group='QUARTER',inline='quartly2'),o_control = input.bool(false, "o",group='QUARTER',inline='quartly2'),h_control = input.bool(false, "h",group='QUARTER',inline='quartly2'),l_control = input.bool(false, "l",group='QUARTER',inline='quartly2'),c_control = input.bool(false, "c",group='QUARTER',inline='quartly2'))
+var quartly_draw3 = claire_1.VWAP_key_levels_draw_settings.new(anchor='Q',index = 3,line_col_labeltext_col= input.color(title='3', defval=color.rgb(92, 47, 47),group='QUARTER',inline='quartly3'),val = input.bool(false, "Val",group='QUARTER',inline='quartly3'),poc = input.bool(false, "Poc",group='QUARTER',inline='quartly3'),vah = input.bool(false, "Vah",group='QUARTER',inline='quartly3'),enable2x = input.bool(false, "2x",group='QUARTER',inline='quartly3'),enable3x = input.bool(false, "3x",group='QUARTER',inline='quartly3'),o_control = input.bool(false, "o",group='QUARTER',inline='quartly3'),h_control = input.bool(false, "h",group='QUARTER',inline='quartly3'),l_control = input.bool(false, "l",group='QUARTER',inline='quartly3'),c_control = input.bool(false, "c",group='QUARTER',inline='quartly3'))
+var quartly_extend_1 = input.bool(false, "Extend 1", group='QUARTER',inline='extend_1')
+var quartly_extend_2 = input.bool(false, "Extend 2", group='QUARTER',inline='extend_1')
+var q1_ohlc_control    = claire_1.VWAP_key_levels_draw_settings.new(anchor='Q',session = 'Q1',index = 0,line_col_labeltext_col= input.color(title='Q1', defval=color.rgb(92, 47, 47),group='QUARTER',inline='31'),val = input.bool(false, "Val",group='QUARTER',inline='31'),poc = input.bool(false, "Poc",group='QUARTER',inline='31'),vah = input.bool(false, "Vah",group='QUARTER',inline='31'),enable2x = input.bool(false, "2x",group='QUARTER',inline='31'),enable3x = input.bool(false, "3x",group='QUARTER',inline='31'),o_control = input.bool(false, "o",group='QUARTER',inline='31'),h_control = input.bool(false, "h",group='QUARTER',inline='31'),l_control = input.bool(false, "l",group='QUARTER',inline='31'),c_control = input.bool(false, "c",group='QUARTER',inline='31'))
+var q2_ohlc_control    = claire_1.VWAP_key_levels_draw_settings.new(anchor='Q',session = 'Q2',index = 0,line_col_labeltext_col= input.color(title='Q2', defval=color.rgb(92, 47, 47),group='QUARTER',inline='32'),val = input.bool(false, "Val",group='QUARTER',inline='32'),poc = input.bool(false, "Poc",group='QUARTER',inline='32'),vah = input.bool(false, "Vah",group='QUARTER',inline='32'),enable2x = input.bool(false, "2x",group='QUARTER',inline='32'),enable3x = input.bool(false, "3x",group='QUARTER',inline='32'),o_control = input.bool(false, "o",group='QUARTER',inline='32'),h_control = input.bool(false, "h",group='QUARTER',inline='32'),l_control = input.bool(false, "l",group='QUARTER',inline='32'),c_control = input.bool(false, "c",group='QUARTER',inline='32'))
+var q3_ohlc_control    = claire_1.VWAP_key_levels_draw_settings.new(anchor='Q',session = 'Q3',index = 0,line_col_labeltext_col= input.color(title='Q3', defval=color.rgb(92, 47, 47),group='QUARTER',inline='33'),val = input.bool(false, "Val",group='QUARTER',inline='33'),poc = input.bool(false, "Poc",group='QUARTER',inline='33'),vah = input.bool(false, "Vah",group='QUARTER',inline='33'),enable2x = input.bool(false, "2x",group='QUARTER',inline='33'),enable3x = input.bool(false, "3x",group='QUARTER',inline='33'),o_control = input.bool(false, "o",group='QUARTER',inline='33'),h_control = input.bool(false, "h",group='QUARTER',inline='33'),l_control = input.bool(false, "l",group='QUARTER',inline='33'),c_control = input.bool(false, "c",group='QUARTER',inline='33'))
+var q4_ohlc_control    = claire_1.VWAP_key_levels_draw_settings.new(anchor='Q',session = 'Q4',index = 0,line_col_labeltext_col= input.color(title='Q4', defval=color.rgb(92, 47, 47),group='QUARTER',inline='34'),val = input.bool(false, "Val",group='QUARTER',inline='34'),poc = input.bool(false, "Poc",group='QUARTER',inline='34'),vah = input.bool(false, "Vah",group='QUARTER',inline='34'),enable2x = input.bool(false, "2x",group='QUARTER',inline='34'),enable3x = input.bool(false, "3x",group='QUARTER',inline='34'),o_control = input.bool(false, "o",group='QUARTER',inline='34'),h_control = input.bool(false, "h",group='QUARTER',inline='34'),l_control = input.bool(false, "l",group='QUARTER',inline='34'),c_control = input.bool(false, "c",group='QUARTER',inline='34'))
+
+//var tpo_anchor_year    = tpo_settings.new(data_cal_enable= input(false, title='Data', group ='YEAR', inline ='5'),enable = input(false, title = 'Year', group ='YEAR', inline ='5'),tpo_profile_anchor = 'Y',tpo_ticks_per_brick = input.int(1000, title = 'S', group ='YEAR', inline ='5'),tpo_color = input.color(color.new(color.orange, 80), title = "TPO", group ='YEAR', inline = "TPO 5"),tpo_line_color = input.color(color.new(color.orange, 0), title = "Line", group ='YEAR', inline = "TPO 5"),show_poc = input(true, title = "POC", group ='YEAR', inline = "POC"),poc_color = input.color(color.new(color.red, 0), title = "", group ='YEAR', inline = "POC"),poc_extend_to_first_hit = input.bool(false, title = "Extend？", group ='YEAR', inline = "POC"),poc_label_text_color = input.color(color.red, title = "T", group ='YEAR', inline = "POC"),poc_line_width = input.int(1, title = "W", minval = 1, maxval = 5, group ='YEAR', inline = "POC"),show_va_1 = input(true, title = "VA1", group ='YEAR', inline = "VA1"),va_1_color = input.color(color.new(color.blue, 0), title = "", group ='YEAR', inline = "VA1"),va_1_line_color = input.color(color.rgb(25, 15, 100), title = "", group ='YEAR', inline = "VA1"),va_1_text_color = input.color(color.red, title = "", group ='YEAR', inline = "VA1"),va_1_mode = input.string(defval="Line", title="", group ='YEAR', inline='VA1', options=["Line",'Shadow',"Both"]),tpo_value_area_1_percent = input.float(70.0, title = "%", minval = 50.0, maxval = 100.0, step = 1.0, group ='YEAR', inline = "VA1"),show_ib = input(false, title = "IB", group ='YEAR', inline = "IB"),ib_color = input.color(color.new(#ff0e0e, 0), title = "", group ='YEAR', inline = "IB"),show_ib_box=input(false,title='Box',group='YEAR',inline="IB"),ib_box_color= input.color(#31a7c45d, title = "", group ='YEAR', inline = "IB"),show_sp = input(false, title = "SP", group ='YEAR', inline = "SP"),sp_color = input.color(color.new(color.yellow, 0), title = "", group ='YEAR', inline = "SP"),sp_text_color = input.color(color.red, title = "T", group ='YEAR', inline = "SP"))
+var yearly_draw0       = claire_1.VWAP_key_levels_draw_settings.new(anchor='Y',index = 0,line_col_labeltext_col= input.color(title='0', defval=color.rgb(17, 18, 29),group='YEAR',inline='yearly0'),val = input.bool(false, "Val",group='YEAR',inline='yearly0'),poc = input.bool(false, "Poc",group='YEAR',inline='yearly0'),vah = input.bool(false, "Vah",group='YEAR',inline='yearly0'),enable2x = input.bool(false, "2x",group='YEAR',inline='yearly0'),enable3x = input.bool(false, "3x",group='YEAR',inline='yearly0'),o_control = input.bool(false, "o",group='YEAR',inline='yearly0'),h_control = input.bool(false, "h",group='YEAR',inline='yearly0'),l_control = input.bool(false, "l",group='YEAR',inline='yearly0'),c_control = input.bool(false, "c",group='YEAR',inline='yearly0'))
+var yearly_draw1       = claire_1.VWAP_key_levels_draw_settings.new(anchor='Y',index = 1,line_col_labeltext_col= input.color(title='1', defval=color.rgb(17, 18, 29),group='YEAR',inline='yearly1'),val = input.bool(false, "Val",group='YEAR',inline='yearly1'),poc = input.bool(false, "Poc",group='YEAR',inline='yearly1'),vah = input.bool(false, "Vah",group='YEAR',inline='yearly1'),enable2x = input.bool(false, "2x",group='YEAR',inline='yearly1'),enable3x = input.bool(false, "3x",group='YEAR',inline='yearly1'),o_control = input.bool(false, "o",group='YEAR',inline='yearly1'),h_control = input.bool(false, "h",group='YEAR',inline='yearly1'),l_control = input.bool(false, "l",group='YEAR',inline='yearly1'),c_control = input.bool(false, "c",group='YEAR',inline='yearly1'))
+var yearly_draw2       = claire_1.VWAP_key_levels_draw_settings.new(anchor='Y',index = 2,line_col_labeltext_col= input.color(title='2', defval=color.rgb(17, 18, 29),group='YEAR',inline='yearly2'),val = input.bool(false, "Val",group='YEAR',inline='yearly2'),poc = input.bool(false, "Poc",group='YEAR',inline='yearly2'),vah = input.bool(false, "Vah",group='YEAR',inline='yearly2'),enable2x = input.bool(false, "2x",group='YEAR',inline='yearly2'),enable3x = input.bool(false, "3x",group='YEAR',inline='yearly2'),o_control = input.bool(false, "o",group='YEAR',inline='yearly2'),h_control = input.bool(false, "h",group='YEAR',inline='yearly2'),l_control = input.bool(false, "l",group='YEAR',inline='yearly2'),c_control = input.bool(false, "c",group='YEAR',inline='yearly2'))
+var yearly_draw3       = claire_1.VWAP_key_levels_draw_settings.new(anchor='Y',index = 3,line_col_labeltext_col= input.color(title='3', defval=color.rgb(17, 18, 29),group='YEAR',inline='yearly3'),val = input.bool(false, "Val",group='YEAR',inline='yearly3'),poc = input.bool(false, "Poc",group='YEAR',inline='yearly3'),vah = input.bool(false, "Vah",group='YEAR',inline='yearly3'),enable2x = input.bool(false, "2x",group='YEAR',inline='yearly3'),enable3x = input.bool(false, "3x",group='YEAR',inline='yearly3'),o_control = input.bool(false, "o",group='YEAR',inline='yearly3'),h_control = input.bool(false, "h",group='YEAR',inline='yearly3'),l_control = input.bool(false, "l",group='YEAR',inline='yearly3'),c_control = input.bool(false, "c",group='YEAR',inline='yearly3'))
+var yearly_extend_1    = input.bool(false, "Extend 1", group='YEAR',inline='extend_1')
+var yearly_extend_2    = input.bool(false, "Extend 2", group='YEAR',inline='extend_1')
+var y_ohlc_control     = claire_1.VWAP_key_levels_draw_settings.new(anchor='Y',index = 3,line_col_labeltext_col= input.color(title='Y', defval=color.rgb(17, 18, 29),group='YEAR',inline='y'),val = input.bool(false, "Val",group='YEAR',inline='y'),poc = input.bool(false, "Poc",group='YEAR',inline='y'),vah = input.bool(false, "Vah",group='YEAR',inline='y'),enable2x = input.bool(false, "2x",group='YEAR',inline='y'),enable3x = input.bool(false, "3x",group='YEAR',inline='y'),o_control = input.bool(false, "o",group='YEAR',inline='y'),h_control = input.bool(false, "h",group='YEAR',inline='y'),l_control = input.bool(false, "l",group='YEAR',inline='y'),c_control = input.bool(false, "c",group='YEAR',inline='y'))
+var y2_ohlc_control    = claire_1.VWAP_key_levels_draw_settings.new(anchor='2Y',index = 3,line_col_labeltext_col= input.color(title='2Y', defval=color.rgb(17, 18, 29),group='YEAR',inline='y'),val = input.bool(false, "Val",group='YEAR',inline='y'),poc = input.bool(false, "Poc",group='YEAR',inline='y'),vah = input.bool(false, "Vah",group='YEAR',inline='y'),enable2x = input.bool(false, "2x",group='YEAR',inline='y'),enable3x = input.bool(false, "3x",group='YEAR',inline='y'),o_control = input.bool(false, "o",group='YEAR',inline='y'),h_control = input.bool(false, "h",group='YEAR',inline='y'),l_control = input.bool(false, "l",group='YEAR',inline='y'),c_control = input.bool(false, "c",group='YEAR',inline='y'))
+var y3_ohlc_control    = claire_1.VWAP_key_levels_draw_settings.new(anchor='3Y',index = 3,line_col_labeltext_col= input.color(title='3Y', defval=color.rgb(17, 18, 29),group='YEAR',inline='y'),val = input.bool(false, "Val",group='YEAR',inline='y'),poc = input.bool(false, "Poc",group='YEAR',inline='y'),vah = input.bool(false, "Vah",group='YEAR',inline='y'),enable2x = input.bool(false, "2x",group='YEAR',inline='y'),enable3x = input.bool(false, "3x",group='YEAR',inline='y'),o_control = input.bool(false, "o",group='YEAR',inline='y'),h_control = input.bool(false, "h",group='YEAR',inline='y'),l_control = input.bool(false, "l",group='YEAR',inline='y'),c_control = input.bool(false, "c",group='YEAR',inline='y'))
+var y4_ohlc_control    = claire_1.VWAP_key_levels_draw_settings.new(anchor='4Y',index = 3,line_col_labeltext_col= input.color(title='4Y', defval=color.rgb(17, 18, 29),group='YEAR',inline='y'),val = input.bool(false, "Val",group='YEAR',inline='y'),poc = input.bool(false, "Poc",group='YEAR',inline='y'),vah = input.bool(false, "Vah",group='YEAR',inline='y'),enable2x = input.bool(false, "2x",group='YEAR',inline='y'),enable3x = input.bool(false, "3x",group='YEAR',inline='y'),o_control = input.bool(false, "o",group='YEAR',inline='y'),h_control = input.bool(false, "h",group='YEAR',inline='y'),l_control = input.bool(false, "l",group='YEAR',inline='y'),c_control = input.bool(false, "c",group='YEAR',inline='y'))
+
+
+var max_snapshots    = input.int(30, "Max snapshots", minval=5, maxval=300, step=1,group ='Data + Label',inline ='snapdatas_setting' )// --- 存储的最大快照数量 ---
+// default_display_snapshots = input.int(20, "Default display snapshots", minval=5, maxval=300, step=1,group ='Data + Label',inline ='snapdatas_setting' )    // 在选择all时候默认展示周期数
+var line_width       = input.int(defval = 1, title = 'line width',group='Data + Label',inline='L')
+var label_color      = input.color(title='Label',defval=#ffffff00, group='Data + Label',inline='L')
+var global_label_text_color_control = input.bool(defval=false,title='Label golbal control',group='Data + Label', inline='L')
+var global_label_text_color = input.color(title='Text', defval=#000000,group='Data + Label', inline='L')
+var label_font_size  = input.int(3, 'Font', options=[1,2,3,4,5], group='Data + Label', inline='L')
+var label_text_size  = array.get(array.from(size.tiny, size.small, size.normal, size.large, size.huge)   , label_font_size - 1)
+var line_label_extend_length = input.int(70,title='Extend',group='Data + Label', inline='L')
+var line_style_input = input.int(1 , 'Line style', options=[1,2,3,4,5],  group='Data + Label', inline='L')
+var lines_style_select = array.get(array.from(line.style_solid, line.style_dotted, line.style_dashed, line.style_arrow_left, line.style_arrow_right, line.style_arrow_both), line_style_input- 1)
+
+var label_merge_control = input.bool(false, '', group='Range', inline='L')      // 控制标签是否聚合
+var label_merge_range   = input.float(defval=1, title='Range %', group='Range', inline='L')
+// plot.style_line、plot.style_stepline、plot.style_stepline_diamond、plot.style_histogram、plot.style_cross、plot.style_area、plot.style_columns、plot.style_circles、plot.style_linebr、plot.style_areabr、plot.style_steplinebr。 默认值为plot.style_line。
+session_Asia   =  input.session('0000-0900', 'Asia', inline = 'Asia',     group = 'Session')
+session_Sydney =  input.session('2100-0700', 'Sydney', inline = 'Sydney', group = 'Session')
+session_Europe =  input.session('0800-1800', 'Europe', inline = 'Europe', group = 'Session')
+session_US     =  input.session('1300-2200', 'US',     inline = 'US',     group = 'Session')
+session_IB     =  input.session('0000-0100', 'IB', inline = 'IB',         group = 'Session')
+
+var Asia_ohlc_arr   = array.new<claire_1.bardata>( )
+var Sydney_ohlc_arr = array.new<claire_1.bardata>( )
+var Europe_ohlc_arr = array.new<claire_1.bardata>( )
+var US_ohlc_arr     = array.new<claire_1.bardata>( )
+var IB_ohlc_arr     = array.new<claire_1.bardata>( )
+
+var label_array       =   array.new_label()
+var line_array        =   array.new_line()
+var merge_str_map     =   map.new<float, claire_1.merge_label_template>()
+
+f_session_with_bardata_array(s)=>
+    switch s
+        session_Asia   =>  Asia_ohlc_arr
+        session_Sydney =>  Sydney_ohlc_arr
+        session_Europe =>  Europe_ohlc_arr
+        session_US     =>  US_ohlc_arr
+        session_IB     =>  IB_ohlc_arr
+
+f_session_controller(s)=>
+    switch s
+        session_Asia   =>  asia_session
+        session_Sydney =>  sydney_session
+        session_Europe =>  europe_session
+        session_US     =>  us_session
+        session_IB     =>  ib_session
+
+f_push_lastsnapshot_and_limit_array_size(arr, snapshot, max_size) =>
+    if not na(arr)
+        array.push(arr, snapshot)                           // 将快照推入数组
+        while array.size(arr) > max_size                    // 限制数组大小
+            array.shift(arr)
+
+f_get_extend_config(string anchor) =>
+    extend1 = switch anchor
+        'W'   => weekly_extend_1
+        'M'   => monthly_extend_1
+        'Q'   => quartly_extend_1
+        'Y'   => yearly_extend_1
+        => false
+    extend2 = switch anchor
+        'W'   => weekly_extend_2
+        'M'   => monthly_extend_2
+        'Q'   => quartly_extend_2
+        'Y'  => yearly_extend_2
+        => false
+    [extend1, extend2]
+
+f_create_intraday_babrdata(session)=>
+    controller  = f_session_controller(session)
+    [current_total_min, start_total_min, end_total_min, codi ] = claire_1.f_start_end_total_min(session)
+    if array.last(str.split(str.format_time(time, "yyyy-MM-dd HHmm",'UTC+0'),' ') ) == array.first(str.split(session,'-'))
+        f_push_lastsnapshot_and_limit_array_size(f_session_with_bardata_array(session), claire_1.bardata.new(o=open,h=high,l=low,c=close,v=volume,start_time=time-claire_1.f_1_k_line_width()/2,end_time=time), max_snapshots)
+    if codi and array.size(f_session_with_bardata_array(session))> 0
+        last = array.last(f_session_with_bardata_array(session))
+        update = claire_1.bardata.new(o=last.o, h= math.max(high,last.h),l=math.min(low,last.l),c=close,v=volume,start_time=last.start_time,end_time=time)
+        array.set(f_session_with_bardata_array(session), array.size(f_session_with_bardata_array(session))-1, update)
+    codi
+
+codi_ib     = f_create_intraday_babrdata(session_IB  )
+codi_asia   = f_create_intraday_babrdata(session_Asia  )
+codi_sydney = f_create_intraday_babrdata(session_Sydney)
+codi_europe = f_create_intraday_babrdata(session_Europe)
+codi_us     = f_create_intraday_babrdata(session_US    )
+
+f_plot_session_ohlc()=>
+    max_number      = math.max(array.size(Asia_ohlc_arr), array.size(Sydney_ohlc_arr), array.size(Europe_ohlc_arr), array.size(US_ohlc_arr), array.size(IB_ohlc_arr)  )
+    if max_number > 2
+        for c=0 to max_number-1
+            if ib_session.h_control and ib_session.l_control or ib_session.bg_control
+                box.new(chart.point.from_time(array.get(IB_ohlc_arr, c).start_time,array.get(IB_ohlc_arr, c).l), chart.point.from_time(array.get(IB_ohlc_arr, c).start_time+86400000,array.get(IB_ohlc_arr, c).h),border_color=color.rgb(255, 82, 82, 100),xloc = xloc.bar_time,bgcolor=ib_session.bg_color )
+            if c < array.size(Asia_ohlc_arr)
+                claire_1.plot_ohlc(asia_session ,array.get(Asia_ohlc_arr, c),extend1=false, extend2=false, is_every=true , merge_str_map=merge_str_map,label_array=label_array,line_array=line_array,line_label_extend_length=line_label_extend_length, label_merge_control=label_merge_control,line_width=line_width,lines_style_select=lines_style_select, label_text_size=label_text_size)
+            if c < array.size(Sydney_ohlc_arr)
+                claire_1.plot_ohlc(sydney_session ,array.get(Sydney_ohlc_arr, c),extend1=false, extend2=false, is_every=true , merge_str_map=merge_str_map,label_array=label_array,line_array=line_array,line_label_extend_length=line_label_extend_length, label_merge_control=label_merge_control,line_width=line_width,lines_style_select=lines_style_select, label_text_size=label_text_size)
+            if c < array.size(Europe_ohlc_arr)
+                claire_1.plot_ohlc(europe_session ,array.get(Europe_ohlc_arr, c),extend1=false, extend2=false, is_every=true , merge_str_map=merge_str_map,label_array=label_array,line_array=line_array,line_label_extend_length=line_label_extend_length, label_merge_control=label_merge_control,line_width=line_width,lines_style_select=lines_style_select, label_text_size=label_text_size)
+            if c < array.size(US_ohlc_arr)
+                claire_1.plot_ohlc(us_session ,array.get(US_ohlc_arr, c),extend1=false, extend2=false, is_every=true , merge_str_map=merge_str_map,label_array=label_array,line_array=line_array,line_label_extend_length=line_label_extend_length, label_merge_control=label_merge_control,line_width=line_width,lines_style_select=lines_style_select, label_text_size=label_text_size)
+            if c < array.size(IB_ohlc_arr)
+                claire_1.plot_ohlc(ib_session ,array.get(IB_ohlc_arr, c),extend1=false, extend2=false, is_every=true , merge_str_map=merge_str_map,label_array=label_array,line_array=line_array,line_label_extend_length=line_label_extend_length, label_merge_control=label_merge_control,line_width=line_width,lines_style_select=lines_style_select, label_text_size=label_text_size)
+
+
+f_calculate_bardata_vwap(anchor1, max_snapshots)=>
+    prev_vwap_arr     =  claire_1.f_get_vwap_array(anchor1, g_data_manager, true)
+    vwap_current_arr  =  claire_1.f_get_vwap_array(anchor1, g_data_manager, false)
+    [is_new, anchorwtoms]  =   claire_1.f_is_new_period_from_str(anchor1)
+    [vwap, upper1, lower1] =   ta.vwap(hlc3, is_new, 1)
+    [_, upper2, lower2]    =   ta.vwap(hlc3, is_new, 2)
+    [_, upper3, lower3]    =   ta.vwap(hlc3, is_new, 3)
+    current_vwap = claire_1.vwap_snapshot.new(time, vwap, upper1, lower1, upper2, lower2, upper3, lower3)
+    if timenow - time < max_snapshots * anchorwtoms
+        // log.error('当前时间  '+ str.format_time(time, "yyyy-MM-dd HH:mm",'UTC+0'))
+        prev_arr = claire_1.f_get_bardata_array(anchor1, g_data_manager, true)
+        bar_arr  = claire_1.f_get_bardata_array(anchor1, g_data_manager, false)
+        bar_new = claire_1.bardata.new(o = open,h =  high, l = low,c= close, v=volume, start_time = time, end_time = time)
+
+        if array.size(prev_arr) == 0
+            array.push(prev_arr, bar_new)
+        if array.size(prev_vwap_arr ) == 0
+            array.push(prev_vwap_arr , current_vwap)
+
+        if is_new and array.size(prev_arr) > 0
+            array.set(prev_arr, array.size(prev_arr)-1,claire_1.bardata.new(o = array.get(prev_arr, array.size(prev_arr)-1).o, h = array.get(prev_arr, array.size(prev_arr)-1).h ,l = array.get(prev_arr, array.size(prev_arr)-1).l, c = array.get(prev_arr, array.size(prev_arr)-1).c, v = array.get(prev_arr, array.size(prev_arr)-1).v , start_time = (array.size(bar_arr)>0)?array.get(bar_arr,array.size(bar_arr)-1).end_time+claire_1.f_1_k_line_width(): time-claire_1.f_1_k_line_width()-anchorwtoms, end_time=time-claire_1.f_1_k_line_width()))
+            f_push_lastsnapshot_and_limit_array_size(bar_arr, array.get(prev_arr, array.size(prev_arr)-1), max_snapshots)
+            array.clear(prev_arr)
+            array.push(prev_arr, bar_new)
+        else
+            last = array.get(prev_arr, array.size(prev_arr)-1)
+            updated = claire_1.bardata.new(o = last.o,h = math.max(last.h, high),l = math.min(last.l, low), c = close, v = last.v + volume, start_time = time, end_time = time)
+            array.set(prev_arr, array.size(prev_arr)-1, updated)
+            f_push_lastsnapshot_and_limit_array_size(prev_vwap_arr, current_vwap, max_snapshots)
+
+        if is_new and array.size(prev_vwap_arr ) > 0       // 如果是新周期且有历史快照，添加当前快照到当前快照数组
+            f_push_lastsnapshot_and_limit_array_size(vwap_current_arr, array.get(prev_vwap_arr, array.size(prev_vwap_arr)-1), max_snapshots)
+            array.clear(prev_vwap_arr )
+
+        if array.size(bar_arr) >0 and array.size(prev_arr) > 0 and barstate.islast
+            if array.first(str.split(str.format_time(array.last(bar_arr).end_time, "yyyy-MM-dd HH:mm",'UTC+0'), ' ')) != array.first(str.split(str.format_time(timenow,"yyyy-MM-dd HH:mm",'UTC+0'),' ') )
+                f_push_lastsnapshot_and_limit_array_size(bar_arr, claire_1.bardata.new(array.get(prev_arr, array.size(prev_arr)-1).o,array.get(prev_arr, array.size(prev_arr)-1).h ,array.get(prev_arr, array.size(prev_arr)-1).l,array.get(prev_arr, array.size(prev_arr)-1).c, array.get(prev_arr, array.size(prev_arr)-1).v, array.get(bar_arr, array.size(bar_arr)-1).end_time+claire_1.f_1_k_line_width(), time),max_snapshots)
+                array.clear(prev_arr)
+            if array.first(str.split(str.format_time(array.last(vwap_current_arr).t, "yyyy-MM-dd HH:mm",'UTC+0'), ' ')) != array.first(str.split(str.format_time(timenow,"yyyy-MM-dd HH:mm",'UTC+0'),' ') )
+                f_push_lastsnapshot_and_limit_array_size(vwap_current_arr, array.get(prev_vwap_arr, array.size(prev_vwap_arr)-1), max_snapshots)
+                array.clear(prev_vwap_arr)
+    current_vwap
+
+// 该段代码用于计算并绘制最多三个 VWAP 系列（vwapband1/2/3），同时维护一个 anchor_array（锚点数组），避免重复对相同锚点重复计算或绘制。最后对 anchor_array 中剩余的每个锚点也调用计算函数。
+vwapband1 =  f_calculate_bardata_vwap(vwap1_control.anchor, max_snapshots)  // --- VWAP计算及其绘制主逻辑 ---
+vwapband2 =  vwap2_control.anchor == vwap1_control.anchor ? vwapband1 : f_calculate_bardata_vwap(vwap2_control.anchor, max_snapshots)
+vwapband3 =  vwap3_control.anchor == vwap1_control.anchor ? vwapband1 : (vwap3_control.anchor == vwap2_control.anchor ? vwapband2 : f_calculate_bardata_vwap(vwap3_control.anchor, max_snapshots))
+// 定义一个 helper 函数，用于在 anchor_array 中查找给定 anchor，若存在则从数组中删除该元素。
+f_check_and_delete_anchor(anchor_arr, anchor)=>
+    if array.indexof(anchor_arr, anchor) != -1
+        array.remove(anchor_arr, array.indexof(anchor_arr,anchor))
+    false
+
+anchor_array_copy = array.copy(anchor_array)
+f_check_and_delete_anchor(anchor_array_copy, vwap1_control.anchor)
+f_check_and_delete_anchor(anchor_array_copy, vwap2_control.anchor)
+f_check_and_delete_anchor(anchor_array_copy, vwap2_control.anchor)
+for wd= 0 to array.size(anchor_array_copy)-1
+    f_calculate_bardata_vwap(array.get(anchor_array_copy, wd), max_snapshots)
+
+bgcolor((codi_asia and asia_session.bg_control) ?  asia_session.bg_color    :  color.rgb(255, 255, 255, 100))
+//bgcolor((codi_sydney and sydney_session.bg_control) ? sydney_session.bg_color   :  color.rgb(255, 255, 255, 100))
+bgcolor((codi_europe and europe_session.bg_control) ? europe_session.bg_color    :  color.rgb(255, 255, 255, 100))
+bgcolor((codi_us    and us_session.bg_control)      ?  us_session.bg_color  :  color.rgb(255, 255, 255, 100))
+
+bgcolor((dayofweek(time,'UTC+0')==dayofweek.monday    and Monday_session.bg_control)    ?  Monday_session.bg_color    :  color.rgb(255, 255, 255, 100))
+bgcolor((dayofweek(time,'UTC+0')==dayofweek.tuesday   and Tuesday_session.bg_control)   ?  Tuesday_session.bg_color   :  color.rgb(255, 255, 255, 100))
+// bgcolor((dayofweek(time,'UTC+0')==dayofweek.wednesday and Wednesday_session.bg_control) ?  Wednesday_session.bg_color :  color.rgb(255, 255, 255, 100))
+// bgcolor((dayofweek(time,'UTC+0')==dayofweek.thursday  and Thursday_session.bg_control)  ?  Thursday_session.bg_color  :  color.rgb(255, 255, 255, 100))
+bgcolor((dayofweek(time,'UTC+0')==dayofweek.friday    and Friday_session.bg_control)    ?  Friday_session.bg_color    :  color.rgb(255, 255, 255, 100))
+bgcolor((dayofweek(time,'UTC+0')==dayofweek.saturday  and Saturday_session.bg_control)  ?  Saturday_session.bg_color  :  color.rgb(255, 255, 255, 100))
+bgcolor((dayofweek(time,'UTC+0')==dayofweek.sunday    and Sunday_session.bg_control)    ?  Sunday_session.bg_color    :  color.rgb(255, 255, 255, 100))
+bgcolor((((dayofweek(time,'UTC+0')== dayofweek.sunday) and  weekend_session.bg_control)) or (((dayofweek(time,'UTC+0')== dayofweek.saturday) and  weekend_session.bg_control)) ? weekend_session.bg_color :  color.rgb(255, 255, 255, 100))
+bgcolor((((dayofweek(time,'UTC+0')== dayofweek.monday) and  weekday_session.bg_control)) or(((dayofweek(time,'UTC+0')== dayofweek.tuesday) and  weekday_session.bg_control)) or(((dayofweek(time,'UTC+0')== dayofweek.wednesday) and  weekday_session.bg_control)) or (((dayofweek(time,'UTC+0')== dayofweek.thursday) and  weekday_session.bg_control)) or (((dayofweek(time,'UTC+0')== dayofweek.friday) and  weekday_session.bg_control)) ? weekday_session.bg_color :  color.rgb(255, 255, 255, 100))
+
+vwap1_plot1 = plot(vwap1_control.enable ? vwapband1.vwap : na, color=vwap1_control.vwap_col )       // --- VWAP1 绘制 ---
+vwap1_upperband_1 = plot(vwap1_control.enable ? vwapband1.upper1 : na, color=vwap1_control.bands_col)
+vwap1_lowerband_1 = plot(vwap1_control.enable ? vwapband1.lower1 : na, color=vwap1_control.bands_col)
+fill(vwap1_upperband_1, vwap1_lowerband_1, color=vwap1_control.bg_color)
+vwap1_upperband_2 = plot(vwap1_control.enable and vwap1_control.enable2x  ? vwapband1.upper2 : na, color=vwap1_control.bands_col)
+vwap1_lowerband_2 = plot(vwap1_control.enable and vwap1_control.enable2x  ? vwapband1.lower2 : na, color=vwap1_control.bands_col)
+vwap1_upperband_3 = plot(vwap1_control.enable and vwap1_control.enable3x  ? vwapband1.upper3 : na, color=vwap1_control.bands_col)
+vwap1_lowerband_3 = plot(vwap1_control.enable and vwap1_control.enable3x  ? vwapband1.lower3 : na, color=vwap1_control.bands_col)
+vwap2_plot1 = plot(vwap2_control.enable ? vwapband2.vwap : na, color=vwap2_control.vwap_col)        // --- VWAP2 绘制 ---
+vwap2_upperband_1 = plot(vwap2_control.enable  ? vwapband2.upper1 : na, color=vwap2_control.bands_col)
+vwap2_lowerband_1 = plot(vwap2_control.enable  ? vwapband2.lower1 : na, color=vwap2_control.bands_col)
+fill(vwap2_upperband_1, vwap2_lowerband_1,color=vwap1_control.bg_color)
+vwap2_upperband_2 = plot(vwap2_control.enable and vwap2_control.enable2x ? vwapband2.upper2 : na, color=vwap2_control.bands_col)
+vwap2_lowerband_2 = plot(vwap2_control.enable and vwap2_control.enable2x ? vwapband2.lower2 : na, color=vwap2_control.bands_col)
+vwap2_upperband_3 = plot(vwap2_control.enable and vwap2_control.enable3x ? vwapband2.upper3 : na, color=vwap2_control.bands_col)
+vwap2_lowerband_3 = plot(vwap2_control.enable and vwap2_control.enable3x ? vwapband2.lower3 : na, color=vwap2_control.bands_col)
+vwap3_plot1 = plot(vwap3_control.enable ? vwapband3.vwap : na, color=vwap3_control.vwap_col)         // --- VWAP1 绘制 ---
+vwap3_upperband_1 = plot(vwap3_control.enable ? vwapband3.upper1 : na, color=vwap3_control.bands_col)
+vwap3_lowerband_1 = plot(vwap3_control.enable ? vwapband3.lower1 : na, color=vwap3_control.bands_col)
+// fill(vwap3_upperband_1, vwap3_lowerband_1,color=vwap1_control.bg_color)
+// -----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+f_draw_p_pp_ppp_configs(ac)=>
+    switch ac
+        'D' => array.from(daily_draw0, daily_draw1, daily_draw2, daily_draw3)
+        'W' => array.from(weekly_draw0, weekly_draw1, weekly_draw2, weekly_draw3)
+        'M' => array.from(monthly_draw0, monthly_draw1, monthly_draw2, monthly_draw3)
+        'Q' => array.from(quartly_draw0, quartly_draw1, quartly_draw2, quartly_draw3)
+        'Y' => array.from(yearly_draw0, yearly_draw1, yearly_draw2, yearly_draw3)
+
+f_draw_p_pp_ppp_snap(ac) =>
+    vwap_data_arr =  claire_1.f_get_vwap_array(ac,  g_data_manager,  false)
+    ohlc_arr      =  claire_1.f_get_bardata_array(ac, g_data_manager, false)
+    if array.size(vwap_data_arr) - 1 > 0 and array.size(ohlc_arr) - 1 >= 0    // 有数据
+        draw_configs = f_draw_p_pp_ppp_configs(ac)
+        for dc in draw_configs  // 遍历配置数组
+            vwap_data = array.get(vwap_data_arr, array.size(vwap_data_arr) - dc.index - 1)
+            ohlc_data = array.get(ohlc_arr, array.size(ohlc_arr) - dc.index - 1)
+            claire_1.plot_vwap_bardata( kc=dc,ohlc_data=ohlc_data ,vwap_data=vwap_data, extend1=false, extend2=false,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array, is_every=false, line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+
+f_draw_vwap_snap(ac) =>
+    vwap_data_arr =  claire_1.f_get_vwap_array(ac, g_data_manager,  false)
+    ohlc_arr      =  claire_1.f_get_bardata_array(ac, g_data_manager,  false)
+    if array.size(ohlc_arr) - 1 > 0 and array.size(vwap_data_arr) - 1 > 0
+        if ac=='D'
+            weekend_ohlc = claire_1.bardata.new(na, na, na, na, na, na, na)
+            week_ohlc    = claire_1.bardata.new(na, na, na, na, na, na, na)
+            for t=0 to array.size(ohlc_arr)-1
+                ohlc_data     = array.get(ohlc_arr,  t)
+                if dayofweek(ohlc_data.start_time,'UTC+0') == dayofweek.sunday and t > 1
+                    weekend_ohlc := claire_1.bardata.new(array.get(ohlc_arr,t-1).o, h = math.max(array.get(ohlc_arr,t-1).h,array.get(ohlc_arr,t).h ),l=math.min(array.get(ohlc_arr,t-1).l,array.get(ohlc_arr,t).l ),c=array.get(ohlc_arr,t).c,v=0,start_time= array.get(ohlc_arr,t-1).start_time, end_time=array.get(ohlc_arr,t).end_time) //t+1==array.size(ohlc_arr)?t: t+1
+                if dayofweek(ohlc_data.start_time,'UTC+0') == dayofweek.friday and t > 5
+                    week_ohlc := claire_1.bardata.new( o= array.get(ohlc_arr,t-4).o ,h= math.max(array.get(ohlc_arr,t).h, array.get(ohlc_arr,t-1).h,array.get(ohlc_arr,t-2).h,array.get(ohlc_arr,t-3).h,array.get(ohlc_arr,t-4).h),l= math.min(array.get(ohlc_arr,t).l, array.get(ohlc_arr,t-1).l,array.get(ohlc_arr,t-2).l,array.get(ohlc_arr,t-3).l,array.get(ohlc_arr,t-4).l),c= ohlc_data.c,v=0,start_time= array.get(ohlc_arr,t-4).start_time, end_time=array.get(ohlc_arr,t).end_time)
+                switch dayofweek(ohlc_data.start_time,'UTC+0')
+                    dayofweek.monday      =>   claire_1.plot_ohlc(kc=Monday_session,ohlc_data=ohlc_data,is_every=true, extend1=false,extend2=false,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    dayofweek.tuesday     =>   claire_1.plot_ohlc(kc=Tuesday_session,ohlc_data=ohlc_data, is_every=true, extend1=false,extend2=false,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    dayofweek.wednesday   =>   claire_1.plot_ohlc(kc=Wednesday_session, ohlc_data=ohlc_data , is_every=true, extend1=false,extend2=false,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    dayofweek.thursday    =>   claire_1.plot_ohlc(kc=Thursday_session, ohlc_data=ohlc_data , is_every=true, extend1=false,extend2=false,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    dayofweek.friday      =>   claire_1.plot_ohlc(kc=Friday_session, ohlc_data=ohlc_data , is_every=true, extend1=false,extend2=false,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    dayofweek.saturday    =>   claire_1.plot_ohlc(kc=Saturday_session, ohlc_data=ohlc_data , is_every=true, extend1=false,extend2=false,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    dayofweek.sunday      =>   claire_1.plot_ohlc(kc=Sunday_session, ohlc_data=ohlc_data , is_every=true, extend1=false,extend2=false,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                if (dayofweek(ohlc_data.start_time,'UTC+0') == dayofweek.saturday or dayofweek(ohlc_data.start_time,'UTC+0') == dayofweek.sunday) and not na(weekend_ohlc.o)
+                    claire_1.plot_ohlc(kc=weekend_session, ohlc_data=weekend_ohlc, is_every=true, extend1=false,extend2=false,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                if  ((dayofweek(ohlc_data.start_time,'UTC+0') == dayofweek.monday) or (dayofweek(ohlc_data.start_time,'UTC+0') == dayofweek.tuesday) or (dayofweek(ohlc_data.start_time,'UTC+0') == dayofweek.wednesday) or (dayofweek(ohlc_data.start_time,'UTC+0') == dayofweek.thursday) or (dayofweek(ohlc_data.start_time,'UTC+0') == dayofweek.friday)) and not na(week_ohlc.o)
+                    claire_1.plot_ohlc(kc=weekday_session,ohlc_data=week_ohlc, is_every=true, extend1=false,extend2=false,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+
+        else if ac == 'W'
+            [extend1,extend2]=f_get_extend_config('W')
+            for wt=0 to array.size(ohlc_arr) - 1
+                switch weekofyear(array.get(ohlc_arr,wt).start_time,'UTC+0') %4
+                    0 => claire_1.plot_vwap_bardata(kc=w1_ohlc_control,ohlc_data=array.get(ohlc_arr,  wt) ,vwap_data=array.get(vwap_data_arr,  wt), is_every=true,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    1 => claire_1.plot_vwap_bardata(kc=w2_ohlc_control,ohlc_data=array.get(ohlc_arr,  wt),vwap_data=array.get(vwap_data_arr,  wt),is_every=true ,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    2 => claire_1.plot_vwap_bardata(kc=w3_ohlc_control,ohlc_data=array.get(ohlc_arr,  wt),vwap_data=array.get(vwap_data_arr,  wt),is_every=true ,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    3 => claire_1.plot_vwap_bardata(kc=w4_ohlc_control,ohlc_data=array.get(ohlc_arr,  wt) ,vwap_data=array.get(vwap_data_arr,  wt),is_every=true ,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+
+        else if ac == 'M'
+            [extend1,extend2]=f_get_extend_config('M')
+            //log.warning(''+str.tostring(array.size(vwap_data_arr)) + '   '+str.tostring(array.size(ohlc_arr)))
+            for mt=0 to array.size(ohlc_arr)- 1
+                switch month(array.get(ohlc_arr,mt).start_time)
+                    1 => claire_1.plot_vwap_bardata(kc=m1_ohlc_control, ohlc_data= array.get(ohlc_arr,  mt) ,vwap_data=array.get(vwap_data_arr, mt),is_every=true,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    2 => claire_1.plot_vwap_bardata(kc=m2_ohlc_control, ohlc_data= array.get(ohlc_arr,  mt) ,vwap_data=array.get(vwap_data_arr, mt),is_every=true,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    3 => claire_1.plot_vwap_bardata(kc=m3_ohlc_control, ohlc_data= array.get(ohlc_arr,  mt) ,vwap_data=array.get(vwap_data_arr, mt),is_every=true ,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    4 => claire_1.plot_vwap_bardata(kc=m4_ohlc_control, ohlc_data= array.get(ohlc_arr,  mt) ,vwap_data=array.get(vwap_data_arr, mt),is_every=true ,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    5 => claire_1.plot_vwap_bardata(kc=m5_ohlc_control, ohlc_data= array.get(ohlc_arr,  mt) ,vwap_data=array.get(vwap_data_arr, mt),is_every=true ,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    6 => claire_1.plot_vwap_bardata(kc=m6_ohlc_control, ohlc_data= array.get(ohlc_arr,  mt) ,vwap_data=array.get(vwap_data_arr, mt),is_every=true ,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    7 => claire_1.plot_vwap_bardata(kc=m7_ohlc_control, ohlc_data= array.get(ohlc_arr,  mt) ,vwap_data=array.get(vwap_data_arr, mt),is_every=true ,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    8 => claire_1.plot_vwap_bardata(kc=m8_ohlc_control, ohlc_data= array.get(ohlc_arr,  mt) ,vwap_data=array.get(vwap_data_arr, mt),is_every=true,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    9 => claire_1.plot_vwap_bardata(kc=m9_ohlc_control, ohlc_data= array.get(ohlc_arr,  mt) ,vwap_data=array.get(vwap_data_arr, mt),is_every=true ,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    10 => claire_1.plot_vwap_bardata(kc=m10_ohlc_control, ohlc_data= array.get(ohlc_arr,  mt) ,vwap_data=array.get(vwap_data_arr, mt),is_every=true ,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    11 => claire_1.plot_vwap_bardata(kc=m11_ohlc_control, ohlc_data=array.get(ohlc_arr,  mt) ,vwap_data=array.get(vwap_data_arr, mt),is_every=true ,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    12 => claire_1.plot_vwap_bardata(kc=m12_ohlc_control, ohlc_data= array.get(ohlc_arr,  mt) ,vwap_data=array.get(vwap_data_arr, mt),is_every=true ,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+
+        else if ac == 'Q'
+            [extend1,extend2]=f_get_extend_config('Q')
+            for t=0 to array.size(ohlc_arr) - 1
+                switch month(array.get(ohlc_arr,t).start_time,'UTC+0')
+                    1 => claire_1.plot_vwap_bardata(kc=q1_ohlc_control, ohlc_data= array.get(ohlc_arr,  t) ,vwap_data=array.get(vwap_data_arr,  t),is_every=true ,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    4 => claire_1.plot_vwap_bardata(kc=q2_ohlc_control, ohlc_data= array.get(ohlc_arr,  t),vwap_data=array.get(vwap_data_arr,  t),is_every=true ,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    7 => claire_1.plot_vwap_bardata(kc=q3_ohlc_control, ohlc_data= array.get(ohlc_arr,  t) ,vwap_data=array.get(vwap_data_arr,  t),is_every=true ,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+                    10 => claire_1.plot_vwap_bardata(kc=q4_ohlc_control,ohlc_data=  array.get(ohlc_arr,  t) ,vwap_data=array.get(vwap_data_arr,  t),is_every=true,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+
+        else if ac =='Y'
+            [extend1,extend2]=f_get_extend_config('Y')
+            for ya=0 to array.size(ohlc_arr) - 1
+               // pre = claire_1.get_pre_label_string(y_ohlc_control,t=array.get(ohlc_arr, ya).start_time, is_every=true )
+                //log.error('pre=  ' + str.tostring(pre) + '  '+str.format_time(array.get(ohlc_arr, ya).start_time, "yyyy-MM-dd HHmm",'UTC+0'))
+                claire_1.plot_vwap_bardata(kc=y_ohlc_control, ohlc_data=array.get(ohlc_arr, ya), vwap_data=array.get(vwap_data_arr, ya), is_every=true,extend1=extend1,extend2=extend2,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+
+        else if ac =='2Y'
+            if array.size(ohlc_arr) >= 1
+                for y2a=0 to array.size(ohlc_arr) - 1
+                    claire_1.plot_vwap_bardata(kc=y2_ohlc_control, ohlc_data=array.get(ohlc_arr, y2a) ,vwap_data=array.get(vwap_data_arr,y2a), is_every=true,extend1=false,extend2=false,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+
+        else if ac =='3Y'
+            if array.size(ohlc_arr) >= 1
+                for y3a=0 to array.size(ohlc_arr) - 1
+                    claire_1.plot_vwap_bardata(kc=y3_ohlc_control, ohlc_data=array.get(ohlc_arr,y3a), vwap_data=array.get(vwap_data_arr,y3a), is_every=true,extend1=false,extend2=false,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+        else if ac =='4Y'
+            if array.size(ohlc_arr) >= 1
+                for y4a=0 to array.size(ohlc_arr) - 1
+                    claire_1.plot_vwap_bardata(kc=y4_ohlc_control,ohlc_data= array.get(ohlc_arr, y4a), vwap_data=array.get(vwap_data_arr,y4a), is_every=true ,extend1=false,extend2=false,merge_str_map=merge_str_map, label_array=label_array, line_array=line_array,line_label_extend_length=line_label_extend_length,label_merge_control= label_merge_control,line_width=line_width,lines_style_select=lines_style_select,label_text_size= label_text_size)
+
+// -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+// RVWAP 等数据的计算与画图
+[sma1, em1, rolling_vwap_1, ma_label_1, ema_label_1, rvwap_label_1] = claire_1.f_smart_ma_calculation(ma_settings_1)
+[sma2, em2, rolling_vwap_2, ma_label_2, ema_label_2, rvwap_label_2] = claire_1.f_smart_ma_calculation(ma_settings_2 )
+[sma3, em3, rolling_vwap_3, ma_label_3, ema_label_3, rvwap_label_3] = claire_1.f_smart_ma_calculation( ma_settings_3 )
+plot(ma_settings_1.ma_control   ?   sma1 : na ,color = ma_settings_1.ma_color)
+plot(ma_settings_1.ema_control  ?   em1  : na ,color = ma_settings_1.ema_color)
+plot(ma_settings_1.rvwap_control?   rolling_vwap_1  : na ,color = ma_settings_1.rvwap_color)
+plot(ma_settings_2.ma_control   ?   sma2 : na ,color = ma_settings_2.ma_color)
+plot(ma_settings_2.ema_control  ?   em2  : na ,color = ma_settings_2.ema_color)
+plot(ma_settings_2.rvwap_control?   rolling_vwap_2  : na ,color = ma_settings_2.rvwap_color)
+plot(ma_settings_3.ma_control   ?   sma3 : na ,color = ma_settings_3.ma_color)
+plot(ma_settings_3.ema_control  ?   em3  : na ,color = ma_settings_3.ema_color)
+plot(ma_settings_3.rvwap_control?   rolling_vwap_3  : na ,color = ma_settings_3.rvwap_color)
+// -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+
+// 三元运算符遇到bug 不建议改动
+f_sma_ema_rvwap_label_line(ma_settings_1, ma_label_1, ema_label_1, rvwap_label_1,ma_settings_2,ma_label_2, ema_label_2, rvwap_label_2,ma_settings_3,ma_label_3, ema_label_3, rvwap_label_3 )=>
+    if ma_settings_3.ma_control
+        claire_1.f_line_and_label_merge_func(t = timenow - claire_1.f_1_k_line_width(),data= sma3 ,l_text= ma_label_3, kc = claire_1.VWAP_key_levels_draw_settings.new(anchor = 'SMAEMARVWAP', line_col_labeltext_col=ma_settings_3.ma_color), is_every=false,endp=0,merge_str_map=merge_str_map,label_array=label_array,line_array =line_array ,extend1=false,extend2=false,line_label_extend_length=line_label_extend_length,label_merge_control=label_merge_control,line_width=line_width,lines_style_select=lines_style_select, label_text_size=label_text_size)
+    if ma_settings_3.ema_control
+        claire_1.f_line_and_label_merge_func(t = timenow - claire_1.f_1_k_line_width(),data=em3 , l_text=ema_label_3, kc = claire_1.VWAP_key_levels_draw_settings.new(anchor = 'SMAEMARVWAP',  line_col_labeltext_col=ma_settings_3.ema_color), is_every=false,endp=0,merge_str_map=merge_str_map,label_array=label_array,line_array =line_array ,extend1=false,extend2=false,line_label_extend_length=line_label_extend_length,label_merge_control=label_merge_control,line_width=line_width,lines_style_select=lines_style_select, label_text_size=label_text_size)
+    if ma_settings_3.rvwap_control
+        claire_1.f_line_and_label_merge_func(t = timenow - claire_1.f_1_k_line_width(),data=rolling_vwap_3 , l_text=rvwap_label_3, kc = claire_1.VWAP_key_levels_draw_settings.new(anchor = 'SMAEMARVWAP', line_col_labeltext_col=ma_settings_3.rvwap_color), is_every=false,endp=0,merge_str_map=merge_str_map,label_array=label_array,line_array =line_array ,extend1=false,extend2=false,line_label_extend_length=line_label_extend_length,label_merge_control=label_merge_control,line_width=line_width,lines_style_select=lines_style_select, label_text_size=label_text_size)
+    if ma_settings_1.ma_control
+        claire_1.f_line_and_label_merge_func(t = timenow - claire_1.f_1_k_line_width(),data=sma1 ,l_text= ma_label_1, kc = claire_1.VWAP_key_levels_draw_settings.new(anchor = 'SMAEMARVWAP', line_col_labeltext_col=ma_settings_1.ma_color), is_every=false,endp=0,merge_str_map=merge_str_map,label_array=label_array,line_array =line_array ,extend1=false,extend2=false,line_label_extend_length=line_label_extend_length,label_merge_control=label_merge_control,line_width=line_width,lines_style_select=lines_style_select, label_text_size=label_text_size)
+    if ma_settings_1.ema_control
+        claire_1.f_line_and_label_merge_func(t = timenow - claire_1.f_1_k_line_width(),data=em1 , l_text=ema_label_1, kc = claire_1.VWAP_key_levels_draw_settings.new(anchor = 'SMAEMARVWAP',  line_col_labeltext_col=ma_settings_1.ema_color), is_every=false,endp=0,merge_str_map=merge_str_map,label_array=label_array,line_array =line_array ,extend1=false,extend2=false,line_label_extend_length=line_label_extend_length,label_merge_control=label_merge_control,line_width=line_width,lines_style_select=lines_style_select, label_text_size=label_text_size)
+    if ma_settings_1.rvwap_control
+        claire_1.f_line_and_label_merge_func(t = timenow - claire_1.f_1_k_line_width(),data=rolling_vwap_1 , l_text=rvwap_label_1, kc = claire_1.VWAP_key_levels_draw_settings.new(anchor = 'SMAEMARVWAP', line_col_labeltext_col=ma_settings_1.rvwap_color), is_every=false,endp=0,merge_str_map=merge_str_map,label_array=label_array,line_array =line_array ,extend1=false,extend2=false,line_label_extend_length=line_label_extend_length,label_merge_control=label_merge_control,line_width=line_width,lines_style_select=lines_style_select, label_text_size=label_text_size)
+    if ma_settings_2.ma_control
+        claire_1.f_line_and_label_merge_func(t = timenow - claire_1.f_1_k_line_width(),data=sma2 , l_text=ma_label_2, kc = claire_1.VWAP_key_levels_draw_settings.new(anchor = 'SMAEMARVWAP', line_col_labeltext_col=ma_settings_2.ma_color), is_every=false,endp=0,merge_str_map=merge_str_map,label_array=label_array,line_array =line_array ,extend1=false,extend2=false,line_label_extend_length=line_label_extend_length,label_merge_control=label_merge_control,line_width=line_width,lines_style_select=lines_style_select, label_text_size=label_text_size)
+    if ma_settings_2.ema_control
+        claire_1.f_line_and_label_merge_func(t = timenow - claire_1.f_1_k_line_width(),data= em2 , l_text=ema_label_2, kc = claire_1.VWAP_key_levels_draw_settings.new(anchor = 'SMAEMARVWAP',  line_col_labeltext_col=ma_settings_2.ema_color), is_every=false,endp=0,merge_str_map=merge_str_map,label_array=label_array,line_array =line_array ,extend1=false,extend2=false,line_label_extend_length=line_label_extend_length,label_merge_control=label_merge_control,line_width=line_width,lines_style_select=lines_style_select, label_text_size=label_text_size)
+    if ma_settings_2.rvwap_control
+        claire_1.f_line_and_label_merge_func(t = timenow - claire_1.f_1_k_line_width(), data=rolling_vwap_2 , l_text=rvwap_label_2, kc = claire_1.VWAP_key_levels_draw_settings.new(anchor = 'SMAEMARVWAP', line_col_labeltext_col=ma_settings_2.rvwap_color), is_every=false,endp=0,merge_str_map=merge_str_map,label_array=label_array,line_array =line_array ,extend1=false,extend2=false,line_label_extend_length=line_label_extend_length,label_merge_control=label_merge_control,line_width=line_width,lines_style_select=lines_style_select, label_text_size=label_text_size)
+
+
+f_create_merge_labels() =>
+    merge_str_map_keys = map.keys(merge_str_map)
+    array.sort(merge_str_map_keys, order.ascending)
+
+    if array.size(merge_str_map_keys)  > 1 and barstate.islast
+        for i = 0 to array.size(merge_str_map_keys) - 2
+            p1 = array.get(merge_str_map_keys,i)
+            p2 = array.get(merge_str_map_keys,i+1)
+
+            if claire_1.is_price_in_merge_range(p1,p2,label_merge_range) and map.get(merge_str_map, p1).right_point.time > timenow
+                hh = str.tostring(map.get(merge_str_map, p1).label_text) +' / '+ str.tostring(map.get(merge_str_map, p2).label_text)
+                log.info('标签A： '+ str.tostring(map.get(merge_str_map, p1).label_text)+ '   标签B '+ str.tostring(map.get(merge_str_map, p2).label_text))
+                map.remove(merge_str_map, p1)
+                map.put(merge_str_map, p2, claire_1.merge_label_template.new(left_point=map.get(merge_str_map, p2).left_point, right_point=map.get(merge_str_map, p2).right_point, label_text=hh, p=p2,label_color=map.get(merge_str_map, p2).label_color,merge_init_false=false ))
+
+    merge_str_map_keys_new = map.keys(merge_str_map)
+    array.sort(merge_str_map_keys_new, order.ascending)
+    if array.size(merge_str_map_keys_new) > 0
+        for g = 0 to array.size(merge_str_map_keys_new) - 1
+            log.error(''+map.get(merge_str_map,array.get(merge_str_map_keys_new,g)).label_text)
+            claire_1.f_single_line_label_fatory(left_point=map.get(merge_str_map,array.get(merge_str_map_keys_new,g)).left_point, right_point=map.get(merge_str_map,array.get(merge_str_map_keys_new,g)).right_point, line_width=line_width, line_col=map.get(merge_str_map,array.get(merge_str_map_keys_new,g)).label_color,label_text=map.get(merge_str_map,array.get(merge_str_map_keys_new,g)).label_text,labeltext_col= global_label_text_color_control ? global_label_text_color:map.get(merge_str_map,array.get(merge_str_map_keys_new,g)).label_color, lines_style_select=lines_style_select, label_array=label_array,line_array=line_array, label_text_size=label_text_size, l1=false,label1=true)
+
+
+if barstate.islast
+    // 删除所有label
+    if array.size(label_array) > 0
+        for e=0 to array.size(label_array)-1
+            label.delete(array.get(label_array, e))
+    if array.size(line_array) > 0
+        for v=0 to array.size(line_array)-1
+            label.delete(array.get(label_array, v))
+
+    f_sma_ema_rvwap_label_line(ma_settings_1, ma_label_1, ema_label_1, rvwap_label_1,ma_settings_2,ma_label_2, ema_label_2, rvwap_label_2,ma_settings_3,ma_label_3, ema_label_3, rvwap_label_3 )
+    f_draw_p_pp_ppp_snap('D')
+    f_draw_p_pp_ppp_snap('W')
+    f_draw_p_pp_ppp_snap('M')
+    f_draw_p_pp_ppp_snap('Q')
+    f_draw_p_pp_ppp_snap('Y')
+
+    f_draw_vwap_snap('D')
+    f_draw_vwap_snap('W')
+    f_draw_vwap_snap('M')
+    f_draw_vwap_snap('Q')
+    f_draw_vwap_snap('Y')
+    f_draw_vwap_snap('2Y')
+    f_draw_vwap_snap('3Y')
+    f_draw_vwap_snap('4Y')
+    f_plot_session_ohlc()
+
+    f_create_merge_labels()
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
